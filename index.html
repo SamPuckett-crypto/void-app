@@ -4,171 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Void</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+<script>
+["https:"+"//telegram.org"+"/js/telegram-web-app.js","https:"+"//unpkg.com"+"/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"].forEach(u=>{let s=document.createElement("script");s.src=u;document.head.appendChild(s);});
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b0954 0%,#090514 70%);color:#f8f7ff;min-height:100vh;padding:16px 16px 92px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
-.pill{background:#1b1136;border:1px solid #6b3fa0;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
-.mkt{background:linear-gradient(90deg,rgba(157,78,221,.22),rgba(0,245,212,.16));border:1px solid rgba(0,245,212,.35);border-radius:12px;padding:8px 12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
-.mkt span.live{color:#00f5d4;font-weight:800;display:flex;align-items:center;gap:6px}
-.dot{width:7px;height:7px;border-radius:50%;background:#00f5d4;box-shadow:0 0 8px #00f5d4;display:inline-block}
-.mkt strong{color:#fff;font-size:12px}
-.bal{text-align:center;margin-bottom:18px}
+body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b0954 0%,#090514 70%);color:#f8f7ff;min-height:100vh;padding:14px 14px 88px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.pill{background:#1b1136;border:1px solid #6b3fa0;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.mkt{background:linear-gradient(90deg,rgba(157,78,221,.22),rgba(0,245,212,.16));border:1px solid rgba(0,245,212,.35);border-radius:12px;padding:8px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.mkt span{color:#00f5d4;font-weight:800}
+.bal{text-align:center;margin-bottom:16px}
 .bal small{color:#a89ec9;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;display:block}
-.bal h1{font-size:38px;font-weight:800;margin:4px 0;color:#e0aaff;text-shadow:0 0 22px rgba(199,125,255,.55)}
-.bal .est{font-size:12px;color:#b8b0d8;margin-bottom:8px}
+.bal h1{font-size:36px;font-weight:800;margin:4px 0;color:#e0aaff}
+.bal .est{font-size:12px;color:#b8b0d8;margin-bottom:6px}
 .rate{display:inline-block;font-size:12px;color:#00f5d4;background:rgba(0,245,212,.14);border:1px solid rgba(0,245,212,.35);padding:4px 12px;border-radius:99px;font-weight:600}
-.orb-box{display:flex;flex-direction:column;align-items:center;margin:8px 0 20px}
-.orb{width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c77dff,#5a189a 58%,#10002b 92%);border:3px solid #c77dff;box-shadow:0 0 45px rgba(157,78,221,.75),inset 0 0 25px rgba(0,245,212,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s;text-align:center;padding:12px}
-.orb.locked{background:radial-gradient(circle at 35% 30%,#4a3b69,#1d1433 65%,#0a0614 95%);border-color:#635287;box-shadow:0 0 25px rgba(99,82,135,.35)}
-.orb:active{transform:scale(.94)}
-.orb b{font-size:18px;letter-spacing:1px;color:#fff}
-.orb span{font-size:12px;color:#00f5d4;margin-top:6px;font-weight:700}
-.timer{margin-top:12px;font-size:13px;color:#b8b0d8;text-align:center}
-.sec{display:none;flex-direction:column;gap:12px}
-.sec.on{display:flex}
-.card{background:#160e2e;border:1px solid #4a2878;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.orb-box{display:flex;flex-direction:column;align-items:center;margin:8px 0 18px}
+.orb{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c77dff,#5a189a 58%,#10002b 92%);border:3px solid #c77dff;box-shadow:0 0 40px rgba(157,78,221,.75),inset 0 0 22px rgba(0,245,212,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:12px}
+.orb.locked{background:radial-gradient(circle at 35% 30%,#4a3b69,#1d1433 65%,#0a0614 95%);border-color:#635287;box-shadow:none}
+.orb b{font-size:17px;color:#fff}.orb span{font-size:12px;color:#00f5d4;margin-top:6px;font-weight:700}
+.timer{margin-top:10px;font-size:12px;color:#b8b0d8;text-align:center}
+.sec{display:none;flex-direction:column;gap:10px}.sec.on{display:flex}
+.card{background:#160e2e;border:1px solid #4a2878;border-radius:14px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .card.col{flex-direction:column;align-items:stretch}
-.card h4{font-size:15px;margin-bottom:4px;color:#fff}
-.card p{font-size:12px;color:#a89ec9;line-height:1.4}
-.inp{width:100%;background:#0d071f;border:1px solid #532c87;color:#fff;padding:11px 12px;border-radius:12px;font-size:13px;outline:none}
+.card h4{font-size:14px;margin-bottom:4px;color:#fff}.card p{font-size:12px;color:#a89ec9;line-height:1.35}
+.inp{width:100%;background:#0d071f;border:1px solid #532c87;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
 .row{display:flex;gap:8px}
-.btn{background:linear-gradient(135deg,#9d4edd,#7b2cbf);color:#fff;border:none;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;text-align:center}
-.btn:disabled{opacity:.45}
-.cyan{background:linear-gradient(135deg,#00bbf9,#00f5d4);color:#050510}
-.bar-bg{width:100%;height:8px;background:#0d071f;border-radius:99px;overflow:hidden;border:1px solid #4a2878}
-.bar-fill{height:100%;background:linear-gradient(90deg,#9d4edd,#00f5d4);width:0%;transition:width .3s}
-.nav{position:fixed;bottom:12px;left:12px;right:12px;background:#120a26;border:1px solid #532c87;border-radius:18px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px;gap:4px;z-index:50}
-.nav button{background:none;border:none;color:#9e97b8;font-size:10px;font-weight:600;padding:7px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.btn{background:linear-gradient(135deg,#9d4edd,#7b2cbf);color:#fff;border:none;padding:11px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.45}.cyan{background:linear-gradient(135deg,#00bbf9,#00f5d4);color:#050510}
+.bar{width:100%;height:7px;background:#0d071f;border-radius:99px;overflow:hidden;border:1px solid #4a2878}
+.fill{height:100%;background:linear-gradient(90deg,#9d4edd,#00f5d4);width:0%}
+.nav{position:fixed;bottom:10px;left:10px;right:10px;background:#120a26;border:1px solid #532c87;border-radius:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px;gap:4px;z-index:50}
+.nav button{background:none;border:none;color:#9e97b8;font-size:10px;font-weight:600;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .nav button.on{background:rgba(157,78,221,.32);color:#fff}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1f1442;border:1px solid #00f5d4;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;white-space:nowrap}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1f1442;border:1px solid #00f5d4;color:#fff;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;white-space:nowrap}
 .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
-<div class="top">
-  <div class="pill">👾 <span id="uname">Void Miner</span></div>
-  <div id="ton-connect"></div>
-</div>
+<div class="top"><div class="pill">👾 <span id="uname">Void Miner</span></div><div id="ton-connect"></div></div>
+<div class="mkt"><span>● LIVE MARKET</span><strong>10,000 $VOID = 50 Gram</strong></div>
+<div class="bal"><small id="tl">LOCKED RIG</small><h1><span id="bal">0</span> $VOID</h1><div class="est">≈ <span id="ge">0.00</span> Gram</div><div class="rate">⚡ <span id="rt">600</span> $VOID / 24h Pulse</div></div>
 
-<!-- LIVE MARKET TICKER -->
-<div class="mkt">
-  <span class="live"><i class="dot"></i> LIVE MARKET</span>
-  <strong>10,000 $VOID = 50 Gram</strong>
-</div>
-
-<div class="bal">
-  <small id="tierLabel">LOCKED RIG</small>
-  <h1><span id="bal">0</span> $VOID</h1>
-  <div class="est">≈ <span id="gramEst">0.00</span> Gram</div>
-  <div class="rate">⚡ <span id="rate">600</span> $VOID / 24h Pulse</div>
-</div>
-
-<!-- PULSE TAB -->
 <div id="t-mine" class="sec on">
-  <div class="orb-box">
-    <div class="orb locked" id="orb" onclick="pulse()">
-      <b id="ot">🔒 ACTIVATE RIG</b>
-      <span id="os">Pay 0.2 Gram to Unlock Tier 1</span>
-    </div>
-    <div class="timer" id="tm">Connect your wallet & confirm 0.2 Gram activation fee</div>
-  </div>
-
-  <div class="card col" id="gateCard">
-    <div>
-      <h4>🔐 Rig Activation — Tier 1 (0.2 Gram)</h4>
-      <p>Connect your Telegram Wallet / Tonkeeper and confirm <strong>0.2 Gram</strong> to unlock Tier 1 mining (<strong>600 $VOID / 24h</strong>).</p>
-    </div>
-    <button class="btn cyan" onclick="payTon(0.2,'activate')">💎 Connect Wallet & Pay 0.2 Gram</button>
-  </div>
-
-  <div class="card" id="tierCard" style="display:none">
-    <div>
-      <h4 id="tTitle">⚡ Tier 1 / 50 (600 $VOID / 24h)</h4>
-      <p id="tDesc">Upgrade to Tier 2 (700 $VOID / 24h) for 0.1 TON</p>
-    </div>
-    <button class="btn cyan" id="tBtn" onclick="upgradeTier()">+0.1 TON</button>
-  </div>
+  <div class="orb-box"><div class="orb locked" id="orb" onclick="pulse()"><b id="ot">🔒 ACTIVATE RIG</b><span id="os">Pay 0.2 Gram to Unlock Tier 1</span></div><div class="timer" id="tm">Connect wallet & confirm 0.2 Gram activation fee</div></div>
+  <div class="card col" id="gc"><div><h4>🔐 Rig Activation — Tier 1 (0.2 Gram)</h4><p>Connect wallet & confirm <strong>0.2 Gram</strong> to unlock Tier 1 (<strong>600 $VOID / 24h</strong>).</p></div><button class="btn cyan" onclick="pay(0.2,'act')">💎 Connect Wallet & Pay 0.2 Gram</button></div>
+  <div class="card" id="tc" style="display:none"><div><h4 id="tt">⚡ Tier 1 / 50</h4><p id="td">Upgrade to Tier 2</p></div><button class="btn cyan" id="tb" onclick="upTier()">0.1 TON</button></div>
 </div>
 
-<!-- BOOST TAB -->
 <div id="t-boost" class="sec">
-  <div class="card">
-    <div>
-      <h4 id="bTierTitle">🏆 Upgrade Mining Tier</h4>
-      <p id="bTierDesc">Tier 1 → Tier 2 (+100 $VOID / 24h)</p>
-    </div>
-    <button class="btn cyan" id="bTierBtn" onclick="upgradeTier()">0.1 TON</button>
-  </div>
-
-  <div class="card col">
-    <div>
-      <h4>💎 Custom Power Boost (0.1 – 10 TON)</h4>
-      <p>Enter any amount from <strong>0.1 to 10 TON</strong>.<br>Every <strong>0.1 TON</strong> adds <strong>+50 $VOID / 24h</strong> permanently!</p>
-    </div>
-    <input class="inp" id="customTon" type="number" step="0.1" min="0.1" max="10" value="0.5" placeholder="Enter TON (0.1 - 10)">
-    <button class="btn cyan" onclick="buyCustomBoost()">⚡ Pay TON & Boost Speed</button>
-  </div>
+  <div class="card"><div><h4 id="btt">🏆 Upgrade Mining Tier</h4><p id="btd">Tier 1 → Tier 2 (+100 $VOID/24h)</p></div><button class="btn cyan" id="btb" onclick="upTier()">0.1 TON</button></div>
+  <div class="card col"><div><h4>💎 Custom Boost (0.1 – 10 TON)</h4><p>Every <strong>0.1 TON</strong> adds <strong>+50 $VOID / 24h</strong> permanently!</p></div><input class="inp" id="cton" type="number" step="0.1" min="0.1" max="10" value="0.5"><button class="btn cyan" onclick="buyBoost()">⚡ Pay TON & Boost Speed</button></div>
 </div>
 
-<!-- QUESTS TAB -->
 <div id="t-quests" class="sec">
   <div class="card"><div><h4>📢 Join Void Channel</h4><p>Follow updates (+150 $VOID)</p></div><button class="btn" id="q1" onclick="quest('q1',150)">Claim</button></div>
   <div class="card"><div><h4>🔥 Daily Check-In</h4><p>Daily Pulse bonus (+75 $VOID)</p></div><button class="btn" id="q2" onclick="quest('q2',75)">Claim</button></div>
 </div>
 
-<!-- FRIENDS TAB -->
 <div id="t-friends" class="sec">
   <div class="card col">
-    <div>
-      <h4>👥 Referral Reward (0.05 Gram / Verified Friend)</h4>
-      <p>Earn <strong>0.05 Gram</strong> for every friend who activates with <strong>0.2 Gram</strong>. Reach <strong>2.50 Gram</strong> (50 verified friends) to unlock payout!</p>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#00f5d4">
-      <span id="refGramText">Referral Balance: 0.00 / 2.50 Gram</span>
-      <span id="refCountText">0 / 50 Verified</span>
-    </div>
-    <div class="bar-bg"><div class="bar-fill" id="refBar"></div></div>
+    <div><h4>👥 Referral Reward (0.05 Gram / Verified)</h4><p>Earn <strong>0.05 Gram</strong> per friend who activates with <strong>0.2 Gram</strong>. Reach <strong>2.50 Gram</strong> (50 friends) to unlock payout!</p></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#00f5d4"><span id="rgt">0.00 / 2.50 Gram</span><span id="rct">0 / 50 Verified</span></div>
+    <div class="bar"><div class="fill" id="rbar"></div></div>
     <button class="btn cyan" onclick="share()">🚀 Share Invite Link</button>
   </div>
-
-  <div class="card col">
-    <div>
-      <h4>💸 Withdraw Referral Reward (Min 2.50 Gram)</h4>
-      <p id="refStatusText">Invite 50 friends who verify with 0.2 Gram to reach 2.50 Gram and unlock payout.</p>
-    </div>
-    <input class="inp" id="refAddr" placeholder="Your TON Wallet Address for Referral Payout">
-    <button class="btn cyan" id="refWithdrawBtn" onclick="withdrawRefGram()" disabled>🔒 Locked (Need 2.50 Gram)</button>
-  </div>
-
-  <div class="card col">
-    <div>
-      <h4>🎟 Credit Verified Friend (+0.05 Gram)</h4>
-      <p>Enter the referral verification code issued when your invited friend activates with 0.2 Gram.</p>
-    </div>
-    <div class="row">
-      <input class="inp" id="refCodeInp" placeholder="Enter verification code">
-      <button class="btn" onclick="claimRefCode()">Verify</button>
-    </div>
-  </div>
+  <div class="card col"><div><h4>💸 Withdraw Referral Reward (Min 2.50 Gram)</h4><p id="rst">Invite 50 verified friends to unlock 2.50 Gram payout.</p></div><input class="inp" id="raddr" placeholder="Your TON Wallet Address"><button class="btn cyan" id="rwbtn" onclick="wRef()" disabled>🔒 Locked (Need 2.50 Gram)</button></div>
+  <div class="card col"><div><h4>🎟 Credit Verified Friend (+0.05 Gram)</h4><p>Enter referral verification code:</p></div><div class="row"><input class="inp" id="rcode" placeholder="Verification code"><button class="btn" onclick="cRef()">Verify</button></div></div>
 </div>
 
-<!-- WITHDRAW TAB -->
 <div id="t-wallet" class="sec">
-  <div class="card col">
-    <div>
-      <h4>💸 Withdraw $VOID (Live Rate: 10,000 $VOID = 50 Gram)</h4>
-      <p>Minimum withdrawal: <strong>10,000 $VOID (50 Gram)</strong>.<br>Auto-fills your connected TON wallet or paste any TON address.</p>
-    </div>
-    <input class="inp" id="wAddr" placeholder="Your TON Wallet Address">
-    <input class="inp" id="wAmt" type="number" min="10000" oninput="updateConv()" placeholder="Amount (Min 10,000 $VOID)">
-    <div style="font-size:12px;color:#00f5d4;font-weight:700" id="convPreview">You receive: 0.00 Gram</div>
-    <button class="btn cyan" onclick="withdraw()">Request Payout</button>
-  </div>
-  <div class="card"><div><h4>📜 Payout Status</h4><p id="wHist">No withdrawal requests submitted yet.</p></div></div>
+  <div class="card col"><div><h4>💸 Withdraw $VOID (10,000 = 50 Gram)</h4><p>Min withdrawal: <strong>10,000 $VOID (50 Gram)</strong></p></div><input class="inp" id="waddr" placeholder="Your TON Wallet Address"><input class="inp" id="wamt" type="number" min="10000" oninput="conv()" placeholder="Amount (Min 10,000 $VOID)"><div style="font-size:12px;color:#00f5d4;font-weight:700" id="cp">You receive: 0.00 Gram</div><button class="btn cyan" onclick="wVoid()">Request Payout</button></div>
+  <div class="card"><div><h4>📜 Payout Status</h4><p id="wh">No withdrawal requests yet.</p></div></div>
 </div>
 
 <div class="nav">
@@ -180,177 +88,92 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 </div>
 
 <script>
-const MERCHANT_TON_WALLET = "UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9";
-let tonConnectUI = null, tg = null, referrerId = null;
-const SEC = 86400, MIN_W = 10000, MAX_TIER = 50, GRAM_PER_REF = 0.05, MIN_REF_GRAM = 2.50;
-const VOID_TO_GRAM = 0.005;
-let s = JSON.parse(localStorage.getItem("void_v19") || "null") || {active:false, tier:1, verifiedRefs:0, refGram:0, usedCodes:[], bonus:0, b:0, c:null, q:{}, wh:null, rh:null};
-const save = () => { localStorage.setItem("void_v19", JSON.stringify(s)); draw(); };
-const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2800); };
+const WALLET="UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9",SEC=86400,MINW=10000,MAXT=50,GREF=0.05,MING=2.5,V2G=0.005;
+let tcUI=null,tg=null,refId=null;
+let s=JSON.parse(localStorage.getItem("void_v21")||"null")||{act:false,t:1,vr:0,rg:0,uc:[],bon:0,b:0,c:null,q:{},wh:null,rh:null};
+const save=()=>{localStorage.setItem("void_v21",JSON.stringify(s));draw();};
+const toast=m=>{let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);};
+const gy=()=>600+((s.t-1)*100)+(s.bon||0),ntc=()=>Number((s.t*0.1).toFixed(1));
+const conv=()=>{document.getElementById("cp").textContent="You receive: "+((Number(document.getElementById("wamt").value)||0)*V2G).toFixed(2)+" Gram";};
 
-const getYield = () => 600 + ((s.tier - 1) * 100) + (s.bonus || 0);
-const nextTierCost = () => Number((s.tier * 0.1).toFixed(1));
-
-function updateConv(){
-  const amt = Number(document.getElementById("wAmt").value) || 0;
-  document.getElementById("convPreview").textContent = "You receive: " + (amt * VOID_TO_GRAM).toFixed(2) + " Gram";
-}
-
-window.addEventListener("load", () => {
-  tg = window.Telegram && window.Telegram.WebApp;
-  if(tg){
-    tg.ready(); tg.expand();
-    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if(u) document.getElementById("uname").textContent = u.username ? "@" + u.username : u.first_name;
-    const sp = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
-    if(sp && sp.startsWith("ref_")) referrerId = sp.replace("ref_", "");
-  }
+window.addEventListener("load",()=>{
+  tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg){tg.ready();tg.expand();let u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u)document.getElementById("uname").textContent=u.username?"@"+u.username:u.first_name;let sp=tg.initDataUnsafe&&tg.initDataUnsafe.start_param;if(sp&&sp.startsWith("ref_"))refId=sp.slice(4);}
   if(window.TON_CONNECT_UI){
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: window.location.origin + "/void-app/tonconnect-manifest.json",
-      buttonRootId: "ton-connect"
-    });
-    tonConnectUI.onStatusChange(w => {
-      if(w && w.account){
-        document.getElementById("wAddr").value = w.account.address;
-        document.getElementById("refAddr").value = w.account.address;
-      }
-    });
+    tcUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:window.location.origin+"/void-app/tonconnect-manifest.json",buttonRootId:"ton-connect"});
+    tcUI.onStatusChange(w=>{if(w&&w.account){document.getElementById("waddr").value=w.account.address;document.getElementById("raddr").value=w.account.address;}});
   }
 });
 
-async function payTon(amount, purpose){
-  if(!tonConnectUI) return toast("⏳ Loading wallet connector, tap again...");
-  if(!tonConnectUI.connected){ await tonConnectUI.openModal(); return; }
-  const tx = {
-    validUntil: Math.floor(Date.now() / 1000) + 300,
-    messages: [{ address: MERCHANT_TON_WALLET, amount: String(Math.round(amount * 1000000000)) }]
-  };
-  try {
-    await tonConnectUI.sendTransaction(tx);
-    if(purpose === "activate"){
-      s.active = true; s.tier = 1;
-      if(tg && tg.sendData) tg.sendData(JSON.stringify({action:"activated", paidGram:0.2, referrer: referrerId}));
-      toast("🎉 0.2 Gram Confirmed! Tier 1 (600 $VOID/24h) unlocked!");
-    } else if(purpose === "tier"){
-      if(s.tier < MAX_TIER) s.tier += 1;
-      toast("🏆 Upgraded to Tier " + s.tier + " (" + getYield() + " $VOID/24h)!");
-    } else if(purpose === "custom"){
-      const addSpeed = Math.round(amount * 500);
-      s.active = true; s.bonus = (s.bonus || 0) + addSpeed;
-      toast("⚡ Boosted +" + addSpeed + " $VOID / 24h!");
-    }
-    if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+async function pay(amt,p){
+  if(!tcUI)return toast("⏳ Loading wallet, tap again...");
+  if(!tcUI.connected)return tcUI.openModal();
+  try{
+    await tcUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:WALLET,amount:String(Math.round(amt*1e9))}]});
+    if(p==="act"){s.act=true;s.t=1;if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"activated",ref:refId}));toast("🎉 Tier 1 Unlocked!");}
+    else if(p==="tier"){if(s.t<MAXT)s.t++;toast("🏆 Upgraded to Tier "+s.t+"!");}
+    else if(p==="cus"){let add=Math.round(amt*500);s.act=true;s.bon=(s.bon||0)+add;toast("⚡ +"+add+" $VOID/24h!");}
     save();
-  } catch (e) { toast("⚠️ Transaction cancelled or not confirmed"); }
+  }catch(e){toast("⚠️ Transaction cancelled");}
 }
-
-function claimRefCode(){
-  const code = document.getElementById("refCodeInp").value.trim().toUpperCase();
-  if(!code || (!code.startsWith("VOIDREF-") && !code.startsWith("VOID10-")) || code.length < 10) return toast("❌ Invalid verification code");
-  if((s.usedCodes || []).includes(code)) return toast("⚠️ Code already used");
-  s.usedCodes = [...(s.usedCodes || []), code];
-  const addCount = code.startsWith("VOID10-") ? 10 : 1;
-  s.verifiedRefs = (s.verifiedRefs || 0) + addCount;
-  s.refGram = Number(((s.refGram || 0) + (addCount * GRAM_PER_REF)).toFixed(2));
-  document.getElementById("refCodeInp").value = "";
-  toast("🎉 +" + (addCount * GRAM_PER_REF).toFixed(2) + " Gram Added (" + s.refGram.toFixed(2) + " / 2.50 Gram)!");
-  save();
-}
-
-function withdrawRefGram(){
-  const rBal = Number((s.refGram || 0).toFixed(2));
-  if(rBal < MIN_REF_GRAM) return toast("🔒 Need at least 2.50 Gram (50 verified friends)");
-  const addr = document.getElementById("refAddr").value.trim();
-  if(addr.length < 10) return toast("❌ Enter a valid TON wallet address");
-  s.refGram = 0;
-  s.rh = "Pending Referral Payout: " + rBal.toFixed(2) + " Gram → " + addr.slice(0,6) + "..." + addr.slice(-4);
-  if(tg && tg.sendData) tg.sendData(JSON.stringify({action:"withdraw_ref_gram", amountGram:rBal, wallet:addr}));
-  toast("✅ " + rBal.toFixed(2) + " Gram referral payout submitted!");
-  save();
-}
-
-function upgradeTier(){
-  if(!s.active) return payTon(0.2, "activate");
-  if(s.tier >= MAX_TIER) return toast("🏆 Max Tier 50 already reached!");
-  payTon(nextTierCost(), "tier");
-}
-
-function buyCustomBoost(){
-  const val = Number(document.getElementById("customTon").value);
-  if(!val || val < 0.1 || val > 10) return toast("❌ Enter an amount between 0.1 and 10 TON");
-  payTon(Number(val.toFixed(2)), "custom");
-}
-
+const upTier=()=>!s.act?pay(0.2,"act"):s.t>=MAXT?toast("👑 Max Tier 50"):pay(ntc(),"tier");
+const buyBoost=()=>{let v=Number(document.getElementById("cton").value);if(!v||v<0.1||v>10)return toast("❌ Enter 0.1 – 10 TON");pay(Number(v.toFixed(2)),"cus");};
 function pulse(){
-  if(!s.active) return payTon(0.2, "activate");
-  const now = Math.floor(Date.now() / 1000), y = getYield();
-  if(!s.c){ s.c = now; if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium"); toast("🔮 24h Pulse Started!"); return save(); }
-  if(now - s.c >= SEC){ s.b += y; s.c = now; if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); toast("✅ Claimed +" + y + " $VOID!"); save(); }
-  else toast("⏳ Pulse active! Come back when timer finishes.");
+  if(!s.act)return pay(0.2,"act");
+  let now=Math.floor(Date.now()/1000),y=gy();
+  if(!s.c){s.c=now;toast("🔮 24h Pulse Started!");return save();}
+  if(now-s.c>=SEC){s.b+=y;s.c=now;toast("✅ Claimed +"+y+" $VOID!");save();}else toast("⏳ Pulse active!");
 }
-
-function quest(id, rew){ if(!s.active) return toast("🔒 Activate rig first!"); if(s.q[id]) return; s.q[id] = 1; s.b += rew; toast("🎉 +" + rew + " $VOID Claimed!"); save(); }
-function share(){ const id = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || "miner", l = "https://" + "t.me/VoidMiniApp_bot?startapp=ref_" + id, u = "https://" + "t.me/share/url?url=" + encodeURIComponent(l) + "&text=" + encodeURIComponent("🔮 Mine $VOID with me!"); if(tg) tg.openTelegramLink(u); else window.open(u, "_blank"); }
-
-function withdraw(){
-  if(!s.active) return toast("🔒 Activate rig first!");
-  const addr = document.getElementById("wAddr").value.trim(), amt = Number(document.getElementById("wAmt").value);
-  if(addr.length < 10) return toast("❌ Enter a valid TON wallet address");
-  if(!amt || amt < MIN_W) return toast("❌ Minimum withdrawal is 10,000 $VOID (50 Gram)");
-  if(amt > s.b) return toast("❌ Insufficient $VOID balance");
-  const gramOut = (amt * VOID_TO_GRAM).toFixed(2);
-  s.b -= amt; s.wh = "Pending: " + amt.toLocaleString() + " $VOID (" + gramOut + " Gram) → " + addr.slice(0,6) + "..." + addr.slice(-4);
-  if(tg && tg.sendData) tg.sendData(JSON.stringify({action:"withdraw", amountVoid:amt, amountGram:gramOut, wallet:addr}));
-  toast("✅ Withdrawal request (" + gramOut + " Gram) submitted!"); save();
+const quest=(id,r)=>{if(!s.act)return toast("🔒 Activate first!");if(s.q[id])return;s.q[id]=1;s.b+=r;toast("🎉 +"+r+" $VOID!");save();};
+const share=()=>{let id=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||"miner",l="https:"+"//t.me"+"/VoidMiniApp_bot?startapp=ref_"+id,u="https:"+"//t.me"+"/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("🔮 Mine $VOID!");tg?tg.openTelegramLink(u):window.open(u,"_blank");};
+function cRef(){
+  let c=document.getElementById("rcode").value.trim().toUpperCase();
+  if(!c||(!c.startsWith("VOIDREF-")&&!c.startsWith("VOID10-"))||c.length<10)return toast("❌ Invalid code");
+  if((s.uc||[]).includes(c))return toast("⚠️ Code used");
+  s.uc=[...(s.uc||[]),c];let n=c.startsWith("VOID10-")?10:1;s.vr=(s.vr||0)+n;s.rg=Number(((s.rg||0)+n*GREF).toFixed(2));
+  document.getElementById("rcode").value="";toast("🎉 +"+(n*GREF).toFixed(2)+" Gram Added!");save();
 }
-
-function tab(n, b){ document.querySelectorAll(".sec").forEach(e => e.classList.remove("on")); document.querySelectorAll(".nav button").forEach(e => e.classList.remove("on")); document.getElementById("t-" + n).classList.add("on"); b.classList.add("on"); }
-
+function wRef(){
+  let rb=Number((s.rg||0).toFixed(2)),a=document.getElementById("raddr").value.trim();
+  if(rb<MING)return toast("🔒 Need 2.50 Gram");if(a.length<10)return toast("❌ Invalid address");
+  s.rg=0;s.rh="Pending: "+rb.toFixed(2)+" Gram → "+a.slice(0,6)+"..."+a.slice(-4);
+  if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw_gram",gram:rb,wallet:a}));
+  toast("✅ Referral payout submitted!");save();
+}
+function wVoid(){
+  if(!s.act)return toast("🔒 Activate first!");
+  let a=document.getElementById("waddr").value.trim(),v=Number(document.getElementById("wamt").value);
+  if(a.length<10)return toast("❌ Invalid address");if(!v||v<MINW)return toast("❌ Min 10,000 $VOID");if(v>s.b)return toast("❌ Low balance");
+  let g=(v*V2G).toFixed(2);s.b-=v;s.wh="Pending: "+v.toLocaleString()+" $VOID ("+g+" Gram) → "+a.slice(0,6)+"..."+a.slice(-4);
+  if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw",voidAmt:v,gram:g,wallet:a}));
+  toast("✅ Payout submitted!");save();
+}
+const tab=(n,b)=>{document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".nav button").forEach(e=>e.classList.remove("on"));document.getElementById("t-"+n).classList.add("on");b.classList.add("on");};
 function draw(){
-  const y = getYield(), now = Math.floor(Date.now() / 1000);
-  const refs = s.verifiedRefs || 0, rBal = Number((s.refGram || 0).toFixed(2));
-  const pct = Math.min(100, Math.round((rBal / MIN_REF_GRAM) * 100));
-
-  document.getElementById("bal").textContent = s.b.toLocaleString();
-  document.getElementById("gramEst").textContent = (s.b * VOID_TO_GRAM).toFixed(2);
-  document.getElementById("rate").textContent = y.toLocaleString();
-  document.getElementById("tierLabel").textContent = s.active ? ("TIER " + s.tier + " / " + MAX_TIER) : "LOCKED RIG";
-  document.getElementById("refGramText").textContent = "Referral Balance: " + rBal.toFixed(2) + " / 2.50 Gram";
-  document.getElementById("refCountText").textContent = refs + " / 50 Verified";
-  document.getElementById("refBar").style.width = pct + "%";
-
-  const rBtn = document.getElementById("refWithdrawBtn"), rStat = document.getElementById("refStatusText");
-  if(rBal >= MIN_REF_GRAM){
-    rBtn.disabled = false;
-    rBtn.textContent = "💸 Withdraw " + rBal.toFixed(2) + " Gram";
-    rStat.textContent = "✅ Threshold reached! Enter your TON address above to withdraw.";
-  } else {
-    rBtn.disabled = true;
-    rBtn.textContent = "🔒 Locked (" + rBal.toFixed(2) + " / 2.50 Gram)";
-    rStat.textContent = s.rh || ("Need " + (MIN_REF_GRAM - rBal).toFixed(2) + " more Gram (" + Math.max(0, 50 - refs) + " verified friends) to unlock.");
-  }
-
-  if(s.wh) document.getElementById("wHist").textContent = s.wh;
-  if(s.q.q1){ document.getElementById("q1").textContent = "Done ✓"; document.getElementById("q1").disabled = true; }
-  if(s.q.q2){ document.getElementById("q2").textContent = "Done ✓"; document.getElementById("q2").disabled = true; }
-
-  const orb = document.getElementById("orb"), ot = document.getElementById("ot"), os = document.getElementById("os"), tm = document.getElementById("tm");
-  const gc = document.getElementById("gateCard"), tc = document.getElementById("tierCard");
-
-  if(!s.active){
-    orb.classList.add("locked"); gc.style.display = "flex"; tc.style.display = "none";
-    ot.textContent = "🔒 ACTIVATE RIG"; os.textContent = "Pay 0.2 Gram to Unlock Tier 1"; tm.textContent = "Connect your wallet & confirm 0.2 Gram activation fee";
-    document.getElementById("bTierTitle").textContent = "🔒 Activate Tier 1 First";
-    document.getElementById("bTierDesc").textContent = "Unlock 600 $VOID / 24h mining";
-    document.getElementById("bTierBtn").textContent = "0.2 Gram";
-    return;
-  }
-
-  orb.classList.remove("locked"); gc.style.display = "none"; tc.style.display = "flex";
-
-  if(s.tier < MAX_TIER){
-    const cost = nextTierCost(), nextY = y + 100;
-    document.getElementById("tTitle").textContent = "⚡ Tier " + s.tier + " / " + MAX_TIER + " (" + y.toLocaleString() + " $VOID / 24h)";
-    document.getElementById("tDesc").textContent = "Upgrade to Tier " + (s.tier + 1) + " (" + nextY.toLocaleString() + " $VOID / 24h)";
-    document.getElementById("tBtn").textContent
+  let y=gy(),now=Math.floor(Date.now()/1000),rb=Number((s.rg||0).toFixed(2));
+  document.getElementById("bal").textContent=s.b.toLocaleString();
+  document.getElementById("ge").textContent=(s.b*V2G).toFixed(2);
+  document.getElementById("rt").textContent=y.toLocaleString();
+  document.getElementById("tl").textContent=s.act?("TIER "+s.t+" / "+MAXT):"LOCKED RIG";
+  document.getElementById("rgt").textContent=rb.toFixed(2)+" / 2.50 Gram";
+  document.getElementById("rct").textContent=(s.vr||0)+" / 50 Verified";
+  document.getElementById("rbar").style.width=Math.min(100,Math.round(rb/MING*100))+"%";
+  let rwb=document.getElementById("rwbtn"),rst=document.getElementById("rst");
+  if(rb>=MING){rwb.disabled=false;rwb.textContent="💸 Withdraw "+rb.toFixed(2)+" Gram";rst.textContent="✅ Ready to withdraw!";}
+  else{rwb.disabled=true;rwb.textContent="🔒 Locked ("+rb.toFixed(2)+" / 2.50 Gram)";rst.textContent=s.rh||("Need "+(MING-rb).toFixed(2)+" more Gram to unlock.");}
+  if(s.wh)document.getElementById("wh").textContent=s.wh;
+  if(s.q.q1){document.getElementById("q1").textContent="Done ✓";document.getElementById("q1").disabled=true;}
+  if(s.q.q2){document.getElementById("q2").textContent="Done ✓";document.getElementById("q2").disabled=true;}
+  let orb=document.getElementById("orb"),ot=document.getElementById("ot"),os=document.getElementById("os"),tm=document.getElementById("tm"),gc=document.getElementById("gc"),tc=document.getElementById("tc");
+  if(!s.act){orb.classList.add("locked");gc.style.display="flex";tc.style.display="none";ot.textContent="🔒 ACTIVATE RIG";os.textContent="Pay 0.2 Gram to Unlock Tier 1";tm.textContent="Connect wallet & confirm 0.2 Gram activation fee";return;}
+  orb.classList.remove("locked");gc.style.display="none";tc.style.display="flex";
+  if(s.t<MAXT){let c=ntc(),ny=y+100;document.getElementById("tt").textContent="⚡ Tier "+s.t+"/"+MAXT+" ("+y+" $VOID/24h)";document.getElementById("td").textContent="Upgrade to Tier "+(s.t+1)+" ("+ny+" $VOID/24h)";document.getElementById("tb").textContent=c+" TON";document.getElementById("btt").textContent="🏆 Upgrade to Tier "+(s.t+1);document.getElementById("btd").textContent="Speed: "+ny+" $VOID / 24h";document.getElementById("btb").textContent=c+" TON";}
+  else{document.getElementById("tt").textContent="👑 Tier 50 MAX";document.getElementById("tb").textContent="MAX";document.getElementById("tb").disabled=true;}
+  if(!s.c){ot.textContent="START PULSE";os.textContent="+"+y+" $VOID";tm.textContent="Tap Void Core to start 24h cycle";}
+  else if(now-s.c>=SEC){ot.textContent="CLAIM PULSE";os.textContent="+"+y+" $VOID READY";tm.textContent="Tap to harvest $VOID";}
+  else{let l=SEC-(now-s.c),h=String(Math.floor(l/3600)).padStart(2,"0"),m=String(Math.floor(l%3600/60)).padStart(2,"0"),sc=String(l%60).padStart(2,"0");ot.textContent="MINING...";os.textContent=((now-s.c)/SEC*y).toFixed(2)+" / "+y+" $VOID";tm.textContent="Next claim in "+h+":"+m+":"+sc;}
+}
+setInterval(draw,1000);draw();
+</script>
+</body>
+</html>
