@@ -79,9 +79,9 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 
 <div id="t-wallet" class="sec">
   <div class="card col">
-    <div><h4>💸 Withdraw $VOID (10,000 = 50 Gram)</h4><p>Min <strong>10,000 $VOID</strong> + either <strong>10 verified referrals</strong> <em>or</em> a one-time <strong>2 TON</strong> unlock fee.</p></div>
+    <div><h4>💸 Withdraw $VOID (10,000 = 50 Gram)</h4><p>Min <strong>10,000 $VOID</strong> + either <strong>10 verified referrals</strong> <em>or</em> a one-time <strong>1 TON</strong> unlock fee.</p></div>
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#00f5d4"><span id="wreq-bal">Balance: 0 / 10,000 $VOID</span><span id="wreq-ref">Refs: 0 / 10 Verified</span></div>
-    <button class="btn" id="wfeebtn" onclick="pay(W_FEE_TON,'wfee')">💎 Pay 2 TON to Unlock Without Referrals</button>
+    <button class="btn" id="wfeebtn" onclick="pay(W_FEE_TON,'wfee')">💎 Pay 1 TON to Unlock Without Referrals</button>
     <input class="inp" id="waddr" placeholder="Your TON Wallet Address">
     <input class="inp" id="wamt" type="number" min="10000" oninput="conv()" placeholder="Amount (Min 10,000 $VOID)">
     <div style="font-size:12px;color:#00f5d4;font-weight:700" id="cp">You receive: 0.00 Gram</div>
@@ -99,7 +99,7 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 </div>
 
 <script>
-const WALLET="UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9",SEC=86400,MINW=10000,MIN_REF_W=10,W_FEE_TON=2,MAXT=50,GREF=0.05,MING=2.5,V2G=0.005;
+const WALLET="UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9",SEC=86400,MINW=10000,MIN_REF_W=10,W_FEE_TON=1,MAXT=50,GREF=0.05,MING=2.5,V2G=0.005;
 let tcUI=null,tg=null,refId=null;
 let s=JSON.parse(localStorage.getItem("void_v21")||"null")||{act:false,t:1,vr:0,rg:0,uc:[],bon:0,b:0,c:null,q:{},wfee:false,wh:null,rh:null};
 const save=()=>{localStorage.setItem("void_v21",JSON.stringify(s));draw();};
@@ -125,7 +125,7 @@ async function pay(amt,p){
     if(p==="act"){s.act=true;s.t=1;if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"activated",ref:refId}));toast("🎉 Tier 1 Unlocked!");}
     else if(p==="tier"){if(s.t<MAXT)s.t++;toast("🏆 Upgraded to Tier "+s.t+"!");}
     else if(p==="cus"){let add=Math.round(amt*500);s.act=true;s.bon=(s.bon||0)+add;toast("⚡ +"+add+" $VOID/24h!");}
-    else if(p==="wfee"){s.wfee=true;if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw_fee_paid",ton:amt}));toast("🔓 Withdrawals unlocked via 2 TON fee!");}
+    else if(p==="wfee"){s.wfee=true;if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw_fee_paid",ton:amt}));toast("🔓 Withdrawals unlocked via "+amt+" TON fee!");}
     save();
   }catch(e){toast("⚠️ Transaction cancelled");}
 }
@@ -167,7 +167,7 @@ function wVoid(){
   if(!unlocked)return toast("🔒 Need "+MIN_REF_W+" verified refs OR pay "+W_FEE_TON+" TON");
   let a=document.getElementById("waddr").value.trim(),v=Number(document.getElementById("wamt").value);
   if(a.length<10)return toast("❌ Invalid address");if(!v||v<MINW)return toast("❌ Min 10,000 $VOID");if(v>s.b)return toast("❌ Low balance");
-  let g=(v*V2G).toFixed(2),method=s.wfee?"2 TON fee":"10+ refs";
+  let g=(v*V2G).toFixed(2),method=s.wfee?(W_FEE_TON+" TON fee"):"10+ refs";
   s.b-=v;s.wh="Pending: "+v.toLocaleString()+" $VOID ("+g+" Gram, "+method+") → "+a.slice(0,6)+"..."+a.slice(-4);
   if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw",voidAmt:v,gram:g,verifiedRefs:vr,paidFee:!!s.wfee,wallet:a}));
   toast("✅ Payout submitted!");save();
@@ -184,11 +184,11 @@ function draw(){
   document.getElementById("rbar").style.width=Math.min(100,Math.round(rb/MING*100))+"%";
 
   document.getElementById("wreq-bal").textContent="Balance: "+s.b.toLocaleString()+" / "+MINW.toLocaleString()+" $VOID";
-  document.getElementById("wreq-ref").textContent=s.wfee?"Unlocked via 2 TON ✓":("Refs: "+vr+" / "+MIN_REF_W+" Verified");
+  document.getElementById("wreq-ref").textContent=s.wfee?("Unlocked via "+W_FEE_TON+" TON ✓"):("Refs: "+vr+" / "+MIN_REF_W+" Verified");
   document.getElementById("wfeebtn").style.display=(s.act&&!unlocked)?"block":"none";
   let wvbtn=document.getElementById("wvbtn");
   if(!s.act){wvbtn.disabled=true;wvbtn.textContent="🔒 Activate Rig First";}
-  else if(!unlocked){wvbtn.disabled=true;wvbtn.textContent="🔒 Need "+(MIN_REF_W-vr)+" Refs OR Pay 2 TON";}
+  else if(!unlocked){wvbtn.disabled=true;wvbtn.textContent="🔒 Need "+(MIN_REF_W-vr)+" Refs OR Pay "+W_FEE_TON+" TON";}
   else if(s.b<MINW){wvbtn.disabled=true;wvbtn.textContent="🔒 Need "+(MINW-s.b).toLocaleString()+" More $VOID";}
   else{wvbtn.disabled=false;wvbtn.textContent="Request Payout";}
 
