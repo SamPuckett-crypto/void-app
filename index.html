@@ -31,7 +31,7 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 .inp{width:100%;background:#0d071f;border:1px solid #532c87;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
 .row{display:flex;gap:8px}
 .btn{background:linear-gradient(135deg,#9d4edd,#7b2cbf);color:#fff;border:none;padding:11px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn:disabled{opacity:.45}.cyan{background:linear-gradient(135deg,#00bbf9,#00f5d4);color:#050510}
+.btn:disabled{opacity:.45;cursor:not-allowed}.cyan{background:linear-gradient(135deg,#00bbf9,#00f5d4);color:#050510}
 .bar{width:100%;height:7px;background:#0d071f;border-radius:99px;overflow:hidden;border:1px solid #4a2878}
 .fill{height:100%;background:linear-gradient(90deg,#9d4edd,#00f5d4);width:0%}
 .nav{position:fixed;bottom:10px;left:10px;right:10px;background:#120a26;border:1px solid #532c87;border-radius:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px;gap:4px;z-index:50}
@@ -75,7 +75,14 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 </div>
 
 <div id="t-wallet" class="sec">
-  <div class="card col"><div><h4>💸 Withdraw $VOID (10,000 = 50 Gram)</h4><p>Min withdrawal: <strong>10,000 $VOID (50 Gram)</strong></p></div><input class="inp" id="waddr" placeholder="Your TON Wallet Address"><input class="inp" id="wamt" type="number" min="10000" oninput="conv()" placeholder="Amount (Min 10,000 $VOID)"><div style="font-size:12px;color:#00f5d4;font-weight:700" id="cp">You receive: 0.00 Gram</div><button class="btn cyan" onclick="wVoid()">Request Payout</button></div>
+  <div class="card col">
+    <div><h4>💸 Withdraw $VOID (10,000 = 50 Gram)</h4><p>Requirements: <strong>10,000 $VOID (50 Gram)</strong> + <strong>10 verified referrals</strong> (activated rigs).</p></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#00f5d4"><span id="wreq-bal">Balance: 0 / 10,000 $VOID</span><span id="wreq-ref">Referrals: 0 / 10 Verified</span></div>
+    <input class="inp" id="waddr" placeholder="Your TON Wallet Address">
+    <input class="inp" id="wamt" type="number" min="10000" oninput="conv()" placeholder="Amount (Min 10,000 $VOID)">
+    <div style="font-size:12px;color:#00f5d4;font-weight:700" id="cp">You receive: 0.00 Gram</div>
+    <button class="btn cyan" id="wvbtn" onclick="wVoid()" disabled>🔒 Need 10 Verified Referrals</button>
+  </div>
   <div class="card"><div><h4>📜 Payout Status</h4><p id="wh">No withdrawal requests yet.</p></div></div>
 </div>
 
@@ -88,7 +95,7 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 </div>
 
 <script>
-const WALLET="UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9",SEC=86400,MINW=10000,MAXT=50,GREF=0.05,MING=2.5,V2G=0.005;
+const WALLET="UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9",SEC=86400,MINW=10000,MIN_REF_W=10,MAXT=50,GREF=0.05,MING=2.5,V2G=0.005;
 let tcUI=null,tg=null,refId=null;
 let s=JSON.parse(localStorage.getItem("void_v21")||"null")||{act:false,t:1,vr:0,rg:0,uc:[],bon:0,b:0,c:null,q:{},wh:null,rh:null};
 const save=()=>{localStorage.setItem("void_v21",JSON.stringify(s));draw();};
@@ -142,22 +149,33 @@ function wRef(){
 }
 function wVoid(){
   if(!s.act)return toast("🔒 Activate first!");
+  let vr=s.vr||0;
+  if(vr<MIN_REF_W)return toast("🔒 Need "+MIN_REF_W+" verified referrals ("+vr+"/"+MIN_REF_W+")");
   let a=document.getElementById("waddr").value.trim(),v=Number(document.getElementById("wamt").value);
   if(a.length<10)return toast("❌ Invalid address");if(!v||v<MINW)return toast("❌ Min 10,000 $VOID");if(v>s.b)return toast("❌ Low balance");
-  let g=(v*V2G).toFixed(2);s.b-=v;s.wh="Pending: "+v.toLocaleString()+" $VOID ("+g+" Gram) → "+a.slice(0,6)+"..."+a.slice(-4);
-  if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw",voidAmt:v,gram:g,wallet:a}));
+  let g=(v*V2G).toFixed(2);s.b-=v;s.wh="Pending: "+v.toLocaleString()+" $VOID ("+g+" Gram, "+vr+" refs) → "+a.slice(0,6)+"..."+a.slice(-4);
+  if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw",voidAmt:v,gram:g,verifiedRefs:vr,wallet:a}));
   toast("✅ Payout submitted!");save();
 }
 const tab=(n,b)=>{document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".nav button").forEach(e=>e.classList.remove("on"));document.getElementById("t-"+n).classList.add("on");b.classList.add("on");};
 function draw(){
-  let y=gy(),now=Math.floor(Date.now()/1000),rb=Number((s.rg||0).toFixed(2));
+  let y=gy(),now=Math.floor(Date.now()/1000),rb=Number((s.rg||0).toFixed(2)),vr=s.vr||0;
   document.getElementById("bal").textContent=s.b.toLocaleString();
   document.getElementById("ge").textContent=(s.b*V2G).toFixed(2);
   document.getElementById("rt").textContent=y.toLocaleString();
   document.getElementById("tl").textContent=s.act?("TIER "+s.t+" / "+MAXT):"LOCKED RIG";
   document.getElementById("rgt").textContent=rb.toFixed(2)+" / 2.50 Gram";
-  document.getElementById("rct").textContent=(s.vr||0)+" / 50 Verified";
+  document.getElementById("rct").textContent=vr+" / 50 Verified";
   document.getElementById("rbar").style.width=Math.min(100,Math.round(rb/MING*100))+"%";
+
+  document.getElementById("wreq-bal").textContent="Balance: "+s.b.toLocaleString()+" / "+MINW.toLocaleString()+" $VOID";
+  document.getElementById("wreq-ref").textContent="Referrals: "+vr+" / "+MIN_REF_W+" Verified";
+  let wvbtn=document.getElementById("wvbtn");
+  if(!s.act){wvbtn.disabled=true;wvbtn.textContent="🔒 Activate Rig First";}
+  else if(vr<MIN_REF_W){wvbtn.disabled=true;wvbtn.textContent="🔒 Need "+(MIN_REF_W-vr)+" More Verified Ref"+(MIN_REF_W-vr===1?"":"s");}
+  else if(s.b<MINW){wvbtn.disabled=true;wvbtn.textContent="🔒 Need "+(MINW-s.b).toLocaleString()+" More $VOID";}
+  else{wvbtn.disabled=false;wvbtn.textContent="Request Payout";}
+
   let rwb=document.getElementById("rwbtn"),rst=document.getElementById("rst");
   if(rb>=MING){rwb.disabled=false;rwb.textContent="💸 Withdraw "+rb.toFixed(2)+" Gram";rst.textContent="✅ Ready to withdraw!";}
   else{rwb.disabled=true;rwb.textContent="🔒 Locked ("+rb.toFixed(2)+" / 2.50 Gram)";rst.textContent=s.rh||("Need "+(MING-rb).toFixed(2)+" more Gram to unlock.");}
