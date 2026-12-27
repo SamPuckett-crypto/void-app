@@ -68,7 +68,10 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
     <div><h4>👥 Referral Reward (0.05 Gram / Verified)</h4><p>Earn <strong>0.05 Gram</strong> per friend who activates with <strong>0.2 Gram</strong>. Reach <strong>2.50 Gram</strong> (50 friends) to unlock payout!</p></div>
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#00f5d4"><span id="rgt">0.00 / 2.50 Gram</span><span id="rct">0 / 50 Verified</span></div>
     <div class="bar"><div class="fill" id="rbar"></div></div>
-    <button class="btn cyan" onclick="share()">🚀 Share Invite Link</button>
+    <div class="row">
+      <button class="btn" style="flex:1" onclick="copyRef()">📋 Copy Link</button>
+      <button class="btn cyan" style="flex:1" onclick="share()">🚀 Share Invite</button>
+    </div>
   </div>
   <div class="card col"><div><h4>💸 Withdraw Referral Reward (Min 2.50 Gram)</h4><p id="rst">Invite 50 verified friends to unlock 2.50 Gram payout.</p></div><input class="inp" id="raddr" placeholder="Your TON Wallet Address"><button class="btn cyan" id="rwbtn" onclick="wRef()" disabled>🔒 Locked (Need 2.50 Gram)</button></div>
   <div class="card col"><div><h4>🎟 Credit Verified Friend (+0.05 Gram)</h4><p>Enter referral verification code:</p></div><div class="row"><input class="inp" id="rcode" placeholder="Verification code"><button class="btn" onclick="cRef()">Verify</button></div></div>
@@ -102,6 +105,7 @@ const save=()=>{localStorage.setItem("void_v21",JSON.stringify(s));draw();};
 const toast=m=>{let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);};
 const gy=()=>600+((s.t-1)*100)+(s.bon||0),ntc=()=>Number((s.t*0.1).toFixed(1));
 const conv=()=>{document.getElementById("cp").textContent="You receive: "+((Number(document.getElementById("wamt").value)||0)*V2G).toFixed(2)+" Gram";};
+const getRefLink=()=>{let id=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||"miner";return "https:"+"//t.me"+"/VoidMiniApp_bot?startapp=ref_"+id;};
 
 window.addEventListener("load",()=>{
   tg=window.Telegram&&window.Telegram.WebApp;
@@ -132,7 +136,15 @@ function pulse(){
   if(now-s.c>=SEC){s.b+=y;s.c=now;toast("✅ Claimed +"+y+" $VOID!");save();}else toast("⏳ Pulse active!");
 }
 const quest=(id,r)=>{if(!s.act)return toast("🔒 Activate first!");if(s.q[id])return;s.q[id]=1;s.b+=r;toast("🎉 +"+r+" $VOID!");save();};
-const share=()=>{let id=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||"miner",l="https:"+"//t.me"+"/VoidMiniApp_bot?startapp=ref_"+id,u="https:"+"//t.me"+"/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("🔮 Mine $VOID!");tg?tg.openTelegramLink(u):window.open(u,"_blank");};
+async function copyRef(){
+  const l=getRefLink();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(l);}
+    else{const ta=document.createElement("textarea");ta.value=l;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);}
+    toast("📋 Referral link copied!");
+  }catch(_){toast("⚠️ Copy failed — tap Share Invite");}
+}
+const share=()=>{let l=getRefLink(),u="https:"+"//t.me"+"/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("🔮 Mine $VOID!");tg?tg.openTelegramLink(u):window.open(u,"_blank");};
 function cRef(){
   let c=document.getElementById("rcode").value.trim().toUpperCase();
   if(!c||(!c.startsWith("VOIDREF-")&&!c.startsWith("VOID10-"))||c.length<10)return toast("❌ Invalid code");
