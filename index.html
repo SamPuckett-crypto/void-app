@@ -1,0 +1,457 @@
+‎<!DOCTYPE html>
+‎<html lang="en">
+‎<head>
+‎  <meta charset="UTF-8" />
+‎  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+‎  <title>Void — Mine $VOID</title>
+‎  <script src="https://telegram.org"></script>
+‎  <style>
+‎    :root {
+‎      --bg: #070510;
+‎      --card: rgba(24, 18, 48, 0.85);
+‎      --border: rgba(157, 78, 221, 0.35);
+‎      --accent: #9d4edd;
+‎      --accent-glow: #c77dff;
+‎      --cyan: #00f5d4;
+‎      --text: #f8f7ff;
+‎      --muted: #9e97b8;
+‎    }
+‎    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+‎    body {
+‎      background: radial-gradient(circle at top, #1b0d38 0%, var(--bg) 65%);
+‎      color: var(--text);
+‎      min-height: 100vh;
+‎      display: flex;
+‎      flex-direction: column;
+‎      padding: 16px 16px 88px;
+‎      overflow-x: hidden;
+‎    }
+‎    .header {
+‎      display: flex;
+‎      justify-content: space-between;
+‎      align-items: center;
+‎      margin-bottom: 18px;
+‎    }
+‎    .user-pill {
+‎      display: flex;
+‎      align-items: center;
+‎      gap: 8px;
+‎      background: var(--card);
+‎      border: 1px solid var(--border);
+‎      padding: 6px 12px;
+‎      border-radius: 999px;
+‎      font-size: 13px;
+‎      font-weight: 600;
+‎    }
+‎    .tier-badge {
+‎      background: linear-gradient(135deg, var(--accent), #5a189a);
+‎      padding: 6px 12px;
+‎      border-radius: 999px;
+‎      font-size: 12px;
+‎      font-weight: 700;
+‎      letter-spacing: 0.4px;
+‎      box-shadow: 0 0 14px rgba(157, 78, 221, 0.45);
+‎    }
+‎    .balance-box {
+‎      text-align: center;
+‎      margin: 8px 0 22px;
+‎    }
+‎    .balance-label {
+‎      font-size: 12px;
+‎      text-transform: uppercase;
+‎      letter-spacing: 1.5px;
+‎      color: var(--muted);
+‎    }
+‎    .balance-amount {
+‎      font-size: 40px;
+‎      font-weight: 800;
+‎      margin: 4px 0;
+‎      background: linear-gradient(90deg, #fff, var(--accent-glow), var(--cyan));
+‎      -webkit-background-clip: text;
+‎      -webkit-text-fill-color: transparent;
+‎    }
+‎    .rate-pill {
+‎      display: inline-block;
+‎      font-size: 13px;
+‎      color: var(--cyan);
+‎      background: rgba(0, 245, 212, 0.1);
+‎      border: 1px solid rgba(0, 245, 212, 0.25);
+‎      padding: 4px 12px;
+‎      border-radius: 999px;
+‎    }
+‎    /* Pulse Core */
+‎    .orb-wrap {
+‎      display: flex;
+‎      flex-direction: column;
+‎      align-items: center;
+‎      justify-content: center;
+‎      margin: 10px 0 24px;
+‎    }
+‎    .pulse-orb {
+‎      width: 210px;
+‎      height: 210px;
+‎      border-radius: 50%;
+‎      background: radial-gradient(circle at 35% 30%, #c77dff, #5a189a 55%, #10002b 90%);
+‎      border: 3px solid rgba(199, 125, 255, 0.6);
+‎      box-shadow: 0 0 45px rgba(157, 78, 221, 0.6), inset 0 0 25px rgba(0, 245, 212, 0.35);
+‎      display: flex;
+‎      flex-direction: column;
+‎      align-items: center;
+‎      justify-content: center;
+‎      cursor: pointer;
+‎      transition: transform 0.12s ease, box-shadow 0.2s ease;
+‎      position: relative;
+‎      user-select: none;
+‎    }
+‎    .pulse-orb:active { transform: scale(0.95); }
+‎    .orb-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+‎    .orb-sub { font-size: 13px; color: #e0aaff; margin-top: 6px; font-weight: 600; }
+‎    .timer-text {
+‎      margin-top: 14px;
+‎      font-size: 14px;
+‎      color: var(--muted);
+‎      font-variant-numeric: tabular-nums;
+‎    }
+‎    .section { display: none; flex-direction: column; gap: 12px; }
+‎    .section.active { display: flex; }
+‎    .card {
+‎      background: var(--card);
+‎      border: 1px solid var(--border);
+‎      border-radius: 16px;
+‎      padding: 14px 16px;
+‎      display: flex;
+‎      justify-content: space-between;
+‎      align-items: center;
+‎      gap: 12px;
+‎    }
+‎    .card-info h4 { font-size: 15px; margin-bottom: 4px; }
+‎    .card-info p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+‎    .btn {
+‎      background: linear-gradient(135deg, var(--accent), #7b2cbf);
+‎      color: #fff;
+‎      border: none;
+‎      padding: 10px 14px;
+‎      border-radius: 12px;
+‎      font-size: 13px;
+‎      font-weight: 700;
+‎      cursor: pointer;
+‎      white-space: nowrap;
+‎    }
+‎    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+‎    .btn-cyan {
+‎      background: linear-gradient(135deg, #00bbf9, #00f5d4);
+‎      color: #050510;
+‎    }
+‎    /* Bottom Nav */
+‎    .nav {
+‎      position: fixed;
+‎      bottom: 12px;
+‎      left: 12px;
+‎      right: 12px;
+‎      background: rgba(16, 11, 34, 0.95);
+‎      backdrop-filter: blur(12px);
+‎      border: 1px solid var(--border);
+‎      border-radius: 18px;
+‎      display: grid;
+‎      grid-template-columns: repeat(4, 1fr);
+‎      padding: 8px;
+‎      gap: 6px;
+‎    }
+‎    .nav button {
+‎      background: transparent;
+‎      border: none;
+‎      color: var(--muted);
+‎      font-size: 11px;
+‎      font-weight: 600;
+‎      padding: 8px 4px;
+‎      border-radius: 12px;
+‎      display: flex;
+‎      flex-direction: column;
+‎      align-items: center;
+‎      gap: 4px;
+‎      cursor: pointer;
+‎    }
+‎    .nav button.active {
+‎      background: rgba(157, 78, 221, 0.22);
+‎      color: #fff;
+‎    }
+‎    .nav span.ico { font-size: 18px; }
+‎    .toast {
+‎      position: fixed;
+‎      top: 16px;
+‎      left: 50%;
+‎      transform: translateX(-50%);
+‎      background: #1f1442;
+‎      border: 1px solid var(--cyan);
+‎      color: #fff;
+‎      padding: 10px 18px;
+‎      border-radius: 999px;
+‎      font-size: 13px;
+‎      font-weight: 600;
+‎      opacity: 0;
+‎      pointer-events: none;
+‎      transition: opacity 0.25s ease;
+‎      z-index: 99;
+‎    }
+‎    .toast.show { opacity: 1; }
+‎  </style>
+‎</head>
+‎<body>
+‎
+‎  <div id="toast" class="toast"></div>
+‎
+‎  <div class="header">
+‎    <div class="user-pill">👾 <span id="username">Void Miner</span></div>
+‎    <div class="tier-badge" id="tierBadge">TIER 1 · DRIFTER</div>
+‎  </div>
+‎
+‎  <div class="balance-box">
+‎    <div class="balance-label">Total Balance</div>
+‎    <div class="balance-amount"><span id="balanceDisplay">0.00</span> $VOID</div>
+‎    <div class="rate-pill">⚡ <span id="rateDisplay">100</span> $VOID / 24h Pulse</div>
+‎  </div>
+‎
+‎  <!-- TAB 1: PULSE MINE -->
+‎  <div id="tab-mine" class="section active">
+‎    <div class="orb-wrap">
+‎      <div class="pulse-orb" id="pulseOrb" onclick="handlePulseClick()">
+‎        <div class="orb-title" id="orbTitle">START PULSE</div>
+‎        <div class="orb-sub" id="orbSub">+100 $VOID</div>
+‎      </div>
+‎      <div class="timer-text" id="timerText">Ready to initiate 24h Pulse cycle</div>
+‎    </div>
+‎
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>📊 Current Holding Tier</h4>
+‎        <p id="tierDesc">Hold 500 $VOID to unlock Tier 2 (1.5x Pulse multiplier)</p>
+‎      </div>
+‎    </div>
+‎  </div>
+‎
+‎  <!-- TAB 2: UPGRADES -->
+‎  <div id="tab-boost" class="section">
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>⚡ Overclock Pulse Core</h4>
+‎        <p>Increase base 24h yield by +50 $VOID<br>Cost: <strong id="upgradeCostText">200 $VOID</strong></p>
+‎      </div>
+‎      <button class="btn" onclick="buyVoidUpgrade()">Upgrade</button>
+‎    </div>
+‎
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>💎 VIP Quantum Rig (3x Yield)</h4>
+‎        <p>Instant +300 $VOID/cycle boost via Crypto checkout</p>
+‎      </div>
+‎      <button class="btn btn-cyan" onclick="openCryptoCheckout()">$5 Crypto</button>
+‎    </div>
+‎  </div>
+‎
+‎  <!-- TAB 3: QUESTS -->
+‎  <div id="tab-quests" class="section">
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>📢 Join Void Community</h4>
+‎        <p>Follow official updates (+150 $VOID)</p>
+‎      </div>
+‎      <button class="btn" id="quest1Btn" onclick="completeQuest('q1', 150, 'https://t.me')">Claim</button>
+‎    </div>
+‎
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>🔥 Daily Check-In Pulse</h4>
+‎        <p>Claim your daily bonus (+75 $VOID)</p>
+‎      </div>
+‎      <button class="btn" id="quest2Btn" onclick="completeQuest('q2', 75, null)">Claim</button>
+‎    </div>
+‎  </div>
+‎
+‎  <!-- TAB 4: FRIENDS -->
+‎  <div id="tab-friends" class="section">
+‎    <div class="card">
+‎      <div class="card-info">
+‎        <h4>👥 Invite Miners</h4>
+‎        <p>Share your link and earn +250 $VOID for every friend who launches Void.</p>
+‎      </div>
+‎    </div>
+‎    <button class="btn btn-cyan" style="width:100%; padding:14px; font-size:15px;" onclick="shareReferral()">🚀 Share Invite Link</button>
+‎  </div>
+‎
+‎  <!-- BOTTOM NAVIGATION -->
+‎  <div class="nav">
+‎    <button class="active" onclick="switchTab('mine', this)"><span class="ico">🔮</span>Pulse</button>
+‎    <button onclick="switchTab('boost', this)"><span class="ico">⚡</span>Boost</button>
+‎    <button onclick="switchTab('quests', this)"><span class="ico">🎯</span>Quests</button>
+‎    <button onclick="switchTab('friends', this)"><span class="ico">👥</span>Friends</button>
+‎  </div>
+‎
+‎  <script>
+‎    const tg = window.Telegram?.WebApp;
+‎    if (tg) {
+‎      tg.ready();
+‎      tg.expand();
+‎      const user = tg.initDataUnsafe?.user;
+‎      if (user) {
+‎        document.getElementById("username").textContent = user.username ? "@" + user.username : user.first_name;
+‎      }
+‎    }
+‎
+‎    const CYCLE_SECONDS = 24 * 60 * 60; // 24 hours
+‎    const COINPAYMENTS_URL = "https://t.me"; // Replace with your CoinPayments checkout URL
+‎
+‎    let state = JSON.parse(localStorage.getItem("void_state") || "null") || {
+‎      balance: 0,
+‎      baseRate: 100,
+‎      cycleStart: null,
+‎      quests: {}
+‎    };
+‎
+‎    function saveState() {
+‎      localStorage.setItem("void_state", JSON.stringify(state));
+‎      render();
+‎    }
+‎
+‎    function getTier(bal) {
+‎      if (bal >= 5000) return { name: "TIER 4 · SINGULARITY", mult: 2.5, next: "Max Holding Tier Reached!" };
+‎      if (bal >= 1500) return { name: "TIER 3 · ECLIPSE", mult: 2.0, next: "Hold 5,000 $VOID for Tier 4 (2.5x)" };
+‎      if (bal >= 500)  return { name: "TIER 2 · NEBULA", mult: 1.5, next: "Hold 1,500 $VOID for Tier 3 (2.0x)" };
+‎      return { name: "TIER 1 · DRIFTER", mult: 1.0, next: "Hold 500 $VOID for Tier 2 (1.5x)" };
+‎    }
+‎
+‎    function showToast(msg) {
+‎      const t = document.getElementById("toast");
+‎      t.textContent = msg;
+‎      t.classList.add("show");
+‎      setTimeout(() => t.classList.remove("show"), 2600);
+‎    }
+‎
+‎    function handlePulseClick() {
+‎      const now = Math.floor(Date.now() / 1000);
+‎      const tier = getTier(state.balance);
+‎      const cycleYield = Math.round(state.baseRate * tier.mult);
+‎
+‎      if (!state.cycleStart) {
+‎        state.cycleStart = now;
+‎        tg?.HapticFeedback?.impactOccurred("medium");
+‎        showToast("🔮 24h Pulse Cycle Started!");
+‎        saveState();
+‎        return;
+‎      }
+‎
+‎      const elapsed = now - state.cycleStart;
+‎      if (elapsed >= CYCLE_SECONDS) {
+‎        state.balance += cycleYield;
+‎        state.cycleStart = now;
+‎        tg?.HapticFeedback?.notificationOccurred("success");
+‎        showToast(`✅ Claimed +${cycleYield} $VOID!`);
+‎        saveState();
+‎      } else {
+‎        tg?.HapticFeedback?.impactOccurred("light");
+‎        showToast("⏳ Pulse is mining! Come back when timer finishes.");
+‎      }
+‎    }
+‎
+‎    function buyVoidUpgrade() {
+‎      const cost = state.baseRate * 2;
+‎      if (state.balance < cost) {
+‎        showToast(`❌ Need ${cost} $VOID to upgrade`);
+‎        return;
+‎      }
+‎      state.balance -= cost;
+‎      state.baseRate += 50;
+‎      tg?.HapticFeedback?.notificationOccurred("success");
+‎      showToast("⚡ Pulse Core Upgraded (+50 Base Yield)!");
+‎      saveState();
+‎    }
+‎
+‎    function openCryptoCheckout() {
+‎      if (tg) {
+‎        tg.openLink(COINPAYMENTS_URL);
+‎      } else {
+‎        window.open(COINPAYMENTS_URL, "_blank");
+‎      }
+‎    }
+‎
+‎    function completeQuest(id, reward, url) {
+‎      if (state.quests[id]) return;
+‎      if (url && tg) tg.openTelegramLink(url);
+‎      state.quests[id] = true;
+‎      state.balance += reward;
+‎      tg?.HapticFeedback?.notificationOccurred("success");
+‎      showToast(`🎉 Quest Complete! +${reward} $VOID`);
+‎      saveState();
+‎    }
+‎
+‎    function shareReferral() {
+‎      const userId = tg?.initDataUnsafe?.user?.id || "miner";
+‎      const inviteLink = `https://t.me{userId}`;
+‎      const text = encodeURIComponent("🔮 Mine $VOID with me on TON! Join my Void Pulse squad:");
+‎      const shareUrl = `https://t.me{encodeURIComponent(inviteLink)}&text=${text}`;
+‎      if (tg) tg.openTelegramLink(shareUrl);
+‎      else window.open(shareUrl, "_blank");
+‎    }
+‎
+‎    function switchTab(tabName, btn) {
+‎      document.querySelectorAll(".section").forEach(el => el.classList.remove("active"));
+‎      document.querySelectorAll(".nav button").forEach(el => el.classList.remove("active"));
+‎      document.getElementById("tab-" + tabName).classList.add("active");
+‎      btn.classList.add("active");
+‎    }
+‎
+‎    function formatTime(sec) {
+‎      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+‎      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+‎      const s = String(sec % 60).padStart(2, "0");
+‎      return `${h}:${m}:${s}`;
+‎    }
+‎
+‎    function render() {
+‎      const tier = getTier(state.balance);
+‎      const cycleYield = Math.round(state.baseRate * tier.mult);
+‎
+‎      document.getElementById("balanceDisplay").textContent = state.balance.toLocaleString();
+‎      document.getElementById("rateDisplay").textContent = cycleYield;
+‎      document.getElementById("tierBadge").textContent = tier.name;
+‎      document.getElementById("tierDesc").textContent = tier.next;
+‎      document.getElementById("upgradeCostText").textContent = (state.baseRate * 2) + " $VOID";
+‎
+‎      if (state.quests.q1) {
+‎        const b1 = document.getElementById("quest1Btn");
+‎        b1.textContent = "Done ✓"; b1.disabled = true;
+‎      }
+‎      if (state.quests.q2) {
+‎        const b2 = document.getElementById("quest2Btn");
+‎        b2.textContent = "Done ✓"; b2.disabled = true;
+‎      }
+‎
+‎      const now = Math.floor(Date.now() / 1000);
+‎      const orbTitle = document.getElementById("orbTitle");
+‎      const orbSub = document.getElementById("orbSub");
+‎      const timerText = document.getElementById("timerText");
+‎
+‎      if (!state.cycleStart) {
+‎        orbTitle.textContent = "START PULSE";
+‎        orbSub.textContent = `+${cycleYield} $VOID`;
+‎        timerText.textContent = "Tap the Void Core to start your 24h cycle";
+‎      } else {
+‎        const elapsed = now - state.cycleStart;
+‎        if (elapsed >= CYCLE_SECONDS) {
+‎          orbTitle.textContent = "CLAIM PULSE";
+‎          orbSub.textContent = `+${cycleYield} $VOID READY`;
+‎          timerText.textContent = "Cycle complete! Tap to harvest $VOID";
+‎        } else {
+‎          const left = CYCLE_SECONDS - elapsed;
+‎          const progress = ((elapsed / CYCLE_SECONDS) * cycleYield).toFixed(2);
+‎          orbTitle.textContent = "MINING...";
+‎          orbSub.textContent = `${progress} / ${cycleYield} $VOID`;
+‎          timerText.textContent = `Next claim in ${formatTime(left)}`;
+‎        }
+‎      }
+‎    }
+‎
+‎    setInterval(render, 1000);
+‎    render();
+‎  </script>
+‎</body>
+‎</html>
