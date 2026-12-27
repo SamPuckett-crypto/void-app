@@ -4,11 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Void</title>
-<script>
-["telegram.org/js/telegram-web-app.js","unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"].forEach(u=>{
-  const s=document.createElement("script");s.src="https://"+u;document.head.appendChild(s);
-});
-</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b0954 0%,#090514 70%);color:#f8f7ff;min-height:100vh;padding:16px 16px 92px}
@@ -186,10 +183,9 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 const MERCHANT_TON_WALLET = "UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9";
 let tonConnectUI = null, tg = null, referrerId = null;
 const SEC = 86400, MIN_W = 10000, MAX_TIER = 50, GRAM_PER_REF = 0.05, MIN_REF_GRAM = 2.50;
-// Market Rate: 10,000 VOID = 50 Gram => 1 VOID = 0.005 Gram
 const VOID_TO_GRAM = 0.005;
-let s = JSON.parse(localStorage.getItem("void_v18") || "null") || {active:false, tier:1, verifiedRefs:0, refGram:0, usedCodes:[], bonus:0, b:0, c:null, q:{}, wh:null, rh:null};
-const save = () => { localStorage.setItem("void_v18", JSON.stringify(s)); draw(); };
+let s = JSON.parse(localStorage.getItem("void_v19") || "null") || {active:false, tier:1, verifiedRefs:0, refGram:0, usedCodes:[], bonus:0, b:0, c:null, q:{}, wh:null, rh:null};
+const save = () => { localStorage.setItem("void_v19", JSON.stringify(s)); draw(); };
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2800); };
 
 const getYield = () => 600 + ((s.tier - 1) * 100) + (s.bonus || 0);
@@ -356,4 +352,5 @@ function draw(){
   if(s.tier < MAX_TIER){
     const cost = nextTierCost(), nextY = y + 100;
     document.getElementById("tTitle").textContent = "⚡ Tier " + s.tier + " / " + MAX_TIER + " (" + y.toLocaleString() + " $VOID / 24h)";
-    document.getElementById("
+    document.getElementById("tDesc").textContent = "Upgrade to Tier " + (s.tier + 1) + " (" + nextY.toLocaleString() + " $VOID / 24h)";
+    document.getElementById("tBtn").textContent
