@@ -74,7 +74,7 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 
   <div class="card" id="tierCard" style="display:none">
     <div>
-      <h4 id="tTitle">⚡ Tier 1 Active (600 $VOID / 24h)</h4>
+      <h4 id="tTitle">⚡ Tier 1 / 50 (600 $VOID / 24h)</h4>
       <p id="tDesc">Upgrade to Tier 2 (700 $VOID / 24h) for 0.1 TON</p>
     </div>
     <button class="btn cyan" id="tBtn" onclick="upgradeTier()">+0.1 TON</button>
@@ -138,9 +138,9 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 <script>
 const MERCHANT_TON_WALLET = "UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9";
 let tonConnectUI = null, tg = null;
-const SEC = 86400, MIN_W = 10000;
-let s = JSON.parse(localStorage.getItem("void_v8") || "null") || {active:false, tier:1, bonus:0, b:0, c:null, q:{}, wh:null};
-const save = () => { localStorage.setItem("void_v8", JSON.stringify(s)); draw(); };
+const SEC = 86400, MIN_W = 10000, MAX_TIER = 50;
+let s = JSON.parse(localStorage.getItem("void_v10") || "null") || {active:false, tier:1, bonus:0, b:0, c:null, q:{}, wh:null};
+const save = () => { localStorage.setItem("void_v10", JSON.stringify(s)); draw(); };
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2800); };
 
 const getYield = () => 600 + ((s.tier - 1) * 100) + (s.bonus || 0);
@@ -150,9 +150,10 @@ window.addEventListener("load", () => {
   tg = window.Telegram && window.Telegram.WebApp;
   if(tg){ tg.ready(); tg.expand(); const u = tg.initDataUnsafe && tg.initDataUnsafe.user; if(u) document.getElementById("uname").textContent = u.username ? "@" + u.username : u.first_name; }
   if(window.TON_CONNECT_UI){
-    const mData = JSON.stringify({url: window.location.origin + "/void-app/", name: "Void Miner ($VOID)", iconUrl: "https://ton.org"});
-    const mUrl = URL.createObjectURL(new Blob([mData], {type: "application/json"}));
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({manifestUrl: mUrl, buttonRootId: "ton-connect"});
+    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: window.location.origin + "/void-app/tonconnect-manifest.json",
+      buttonRootId: "ton-connect"
+    });
     tonConnectUI.onStatusChange(w => { if(w && w.account) document.getElementById("wAddr").value = w.account.address; });
   }
 });
@@ -170,7 +171,7 @@ async function payTon(tonAmount, purpose){
       s.active = true; s.tier = 1;
       toast("🎉 Tier 1 Activated! 600 $VOID / 24h unlocked!");
     } else if(purpose === "tier"){
-      s.tier = Math.min(10, s.tier + 1);
+      s.tier = Math.min(MAX_TIER, s.tier + 1);
       toast("🏆 Upgraded to Tier " + s.tier + " (" + getYield() + " $VOID/24h)!");
     } else if(purpose === "custom"){
       const addSpeed = Math.round(tonAmount * 500);
@@ -184,7 +185,7 @@ async function payTon(tonAmount, purpose){
 
 function upgradeTier(){
   if(!s.active) return payTon(0.1, "activate");
-  if(s.tier >= 10) return toast("🏆 Max Tier 10 already reached!");
+  if(s.tier >= MAX_TIER) return toast("🏆 Max Tier 50 already reached!");
   payTon(nextTierCost(), "tier");
 }
 
@@ -222,7 +223,7 @@ function draw(){
   const y = getYield(), now = Math.floor(Date.now() / 1000);
   document.getElementById("bal").textContent = s.b.toLocaleString();
   document.getElementById("rate").textContent = y.toLocaleString();
-  document.getElementById("tierLabel").textContent = s.active ? ("TIER " + s.tier + " / 10") : "LOCKED RIG";
+  document.getElementById("tierLabel").textContent = s.active ? ("TIER " + s.tier + " / " + MAX_TIER) : "LOCKED RIG";
   if(s.wh) document.getElementById("wHist").textContent = s.wh;
   if(s.q.q1){ document.getElementById("q1").textContent = "Done ✓"; document.getElementById("q1").disabled = true; }
   if(s.q.q2){ document.getElementById("q2").textContent = "Done ✓"; document.getElementById("q2").disabled = true; }
@@ -241,30 +242,30 @@ function draw(){
 
   orb.classList.remove("locked"); gc.style.display = "none"; tc.style.display = "flex";
 
-  if(s.tier < 10){
+  if(s.tier < MAX_TIER){
     const cost = nextTierCost(), nextY = y + 100;
-    document.getElementById("tTitle").textContent = "⚡ Tier " + s.tier + " (" + y + " $VOID / 24h)";
-    document.getElementById("tDesc").textContent = "Upgrade to Tier " + (s.tier + 1) + " (" + nextY + " $VOID / 24h)";
+    document.getElementById("tTitle").textContent = "⚡ Tier " + s.tier + " / " + MAX_TIER + " (" + y.toLocaleString() + " $VOID / 24h)";
+    document.getElementById("tDesc").textContent = "Upgrade to Tier " + (s.tier + 1) + " (" + nextY.toLocaleString() + " $VOID / 24h)";
     document.getElementById("tBtn").textContent = cost + " TON";
     document.getElementById("tBtn").disabled = false;
-    document.getElementById("bTierTitle").textContent = "🏆 Upgrade to Tier " + (s.tier + 1);
-    document.getElementById("bTierDesc").textContent = "Increases mining speed to " + nextY + " $VOID / 24h";
+    document.getElementById("bTierTitle").textContent = "🏆 Upgrade to Tier " + (s.tier + 1) + " / " + MAX_TIER;
+    document.getElementById("bTierDesc").textContent = "Increases mining speed to " + nextY.toLocaleString() + " $VOID / 24h";
     document.getElementById("bTierBtn").textContent = cost + " TON";
     document.getElementById("bTierBtn").disabled = false;
   } else {
-    document.getElementById("tTitle").textContent = "👑 Tier 10 MAX (" + y + " $VOID / 24h)";
-    document.getElementById("tDesc").textContent = "Maximum Tier reached!";
+    document.getElementById("tTitle").textContent = "👑 Tier 50 MAX (" + y.toLocaleString() + " $VOID / 24h)";
+    document.getElementById("tDesc").textContent = "Maximum Tier 50 reached!";
     document.getElementById("tBtn").textContent = "MAX";
     document.getElementById("tBtn").disabled = true;
-    document.getElementById("bTierTitle").textContent = "👑 Tier 10 MAX Reached";
-    document.getElementById("bTierDesc").textContent = "Mining at peak " + y + " $VOID / 24h";
+    document.getElementById("bTierTitle").textContent = "👑 Tier 50 MAX Reached";
+    document.getElementById("bTierDesc").textContent = "Mining at peak " + y.toLocaleString() + " $VOID / 24h";
     document.getElementById("bTierBtn").textContent = "MAX";
     document.getElementById("bTierBtn").disabled = true;
   }
 
-  if(!s.c){ ot.textContent = "START PULSE"; os.textContent = "+" + y + " $VOID"; tm.textContent = "Tap the Void Core to start your 24h cycle"; }
-  else if(now - s.c >= SEC){ ot.textContent = "CLAIM PULSE"; os.textContent = "+" + y + " $VOID READY"; tm.textContent = "Cycle complete! Tap to harvest $VOID"; }
-  else { const l = SEC - (now - s.c), h = String(Math.floor(l/3600)).padStart(2,"0"), m = String(Math.floor(l%3600/60)).padStart(2,"0"), sc = String(l%60).padStart(2,"0"); ot.textContent = "MINING..."; os.textContent = ((now - s.c)/SEC*y).toFixed(2) + " / " + y + " $VOID"; tm.textContent = "Next claim in " + h + ":" + m + ":" + sc; }
+  if(!s.c){ ot.textContent = "START PULSE"; os.textContent = "+" + y.toLocaleString() + " $VOID"; tm.textContent = "Tap the Void Core to start your 24h cycle"; }
+  else if(now - s.c >= SEC){ ot.textContent = "CLAIM PULSE"; os.textContent = "+" + y.toLocaleString() + " $VOID READY"; tm.textContent = "Cycle complete! Tap to harvest $VOID"; }
+  else { const l = SEC - (now - s.c), h = String(Math.floor(l/3600)).padStart(2,"0"), m = String(Math.floor(l%3600/60)).padStart(2,"0"), sc = String(l%60).padStart(2,"0"); ot.textContent = "MINING..."; os.textContent = ((now - s.c)/SEC*y).toFixed(2) + " / " + y.toLocaleString() + " $VOID"; tm.textContent = "Next claim in " + h + ":" + m + ":" + sc; }
 }
 setInterval(draw, 1000); draw();
 </script>
