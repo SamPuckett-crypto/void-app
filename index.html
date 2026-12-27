@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Void</title>
 <script>
-["telegram.org/js/telegram-web-app.js","unpkg.com"].forEach(u=>{
+["telegram.org/js/telegram-web-app.js","unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"].forEach(u=>{
   const s=document.createElement("script");s.src="https://"+u;document.head.appendChild(s);
 });
 </script>
@@ -49,53 +49,80 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
   <div id="ton-connect"></div>
 </div>
 <div class="bal">
-  <small id="tier">LOCKED RIG</small>
+  <small id="tierLabel">LOCKED RIG</small>
   <h1><span id="bal">0</span> $VOID</h1>
-  <div class="rate">⚡ <span id="rate">100</span> $VOID / 24h Pulse</div>
+  <div class="rate">⚡ <span id="rate">600</span> $VOID / 24h Pulse</div>
 </div>
 
+<!-- PULSE TAB -->
 <div id="t-mine" class="sec on">
   <div class="orb-box">
     <div class="orb locked" id="orb" onclick="pulse()">
       <b id="ot">🔒 ACTIVATE RIG</b>
-      <span id="os">Tap to Pay 0.1 TON & Unlock</span>
+      <span id="os">Pay 0.1 TON to Unlock Tier 1</span>
     </div>
     <div class="timer" id="tm">Connect your TON wallet & confirm 0.1 TON activation fee</div>
   </div>
+
   <div class="card col" id="gateCard">
     <div>
-      <h4>🔐 Rig Activation Required (0.1 TON)</h4>
-      <p>Tap below to connect your Telegram Wallet / Tonkeeper and confirm the one-time <strong>0.1 TON</strong> activation transaction to start mining.</p>
+      <h4>🔐 Rig Activation — Tier 1 (0.1 TON)</h4>
+      <p>Connect your Telegram Wallet / Tonkeeper and confirm <strong>0.1 TON</strong> to unlock Tier 1 mining (<strong>600 $VOID / 24h</strong>).</p>
     </div>
-    <button class="btn cyan" onclick="payActivation(0.1,'activate')">💎 Connect Wallet & Pay 0.1 TON</button>
+    <button class="btn cyan" onclick="payTon(0.1,'activate')">💎 Connect Wallet & Pay 0.1 TON</button>
   </div>
-  <div class="card"><div><h4>📊 Holding Tier</h4><p id="td">Hold 500 $VOID to unlock Tier 2 (1.5x multiplier)</p></div></div>
+
+  <div class="card" id="tierCard" style="display:none">
+    <div>
+      <h4 id="tTitle">⚡ Tier 1 Active (600 $VOID / 24h)</h4>
+      <p id="tDesc">Upgrade to Tier 2 (700 $VOID / 24h) for 0.1 TON</p>
+    </div>
+    <button class="btn cyan" id="tBtn" onclick="upgradeTier()">+0.1 TON</button>
+  </div>
 </div>
 
+<!-- BOOST TAB -->
 <div id="t-boost" class="sec">
-  <div class="card"><div><h4>⚡ Overclock Core</h4><p>+50 $VOID base yield<br>Cost: <strong id="uc">200 $VOID</strong></p></div><button class="btn" onclick="up()">Upgrade</button></div>
-  <div class="card"><div><h4>💎 VIP Quantum Rig</h4><p>Instant +300 $VOID/cycle boost (0.5 TON)</p></div><button class="btn cyan" onclick="payActivation(0.5,'vip')">0.5 TON</button></div>
+  <div class="card">
+    <div>
+      <h4 id="bTierTitle">🏆 Upgrade Mining Tier</h4>
+      <p id="bTierDesc">Tier 1 → Tier 2 (+100 $VOID / 24h)</p>
+    </div>
+    <button class="btn cyan" id="bTierBtn" onclick="upgradeTier()">0.1 TON</button>
+  </div>
+
+  <div class="card col">
+    <div>
+      <h4>💎 Custom Power Boost (0.1 – 10 TON)</h4>
+      <p>Enter any amount from <strong>0.1 to 10 TON</strong>.<br>Every <strong>0.1 TON</strong> adds <strong>+50 $VOID / 24h</strong> permanently!</p>
+    </div>
+    <input class="inp" id="customTon" type="number" step="0.1" min="0.1" max="10" value="0.5" placeholder="Enter TON (0.1 - 10)">
+    <button class="btn cyan" onclick="buyCustomBoost()">⚡ Pay TON & Boost Speed</button>
+  </div>
 </div>
 
+<!-- QUESTS TAB -->
 <div id="t-quests" class="sec">
   <div class="card"><div><h4>📢 Join Void Channel</h4><p>Follow updates (+150 $VOID)</p></div><button class="btn" id="q1" onclick="quest('q1',150)">Claim</button></div>
   <div class="card"><div><h4>🔥 Daily Check-In</h4><p>Daily Pulse bonus (+75 $VOID)</p></div><button class="btn" id="q2" onclick="quest('q2',75)">Claim</button></div>
 </div>
 
+<!-- FRIENDS TAB -->
 <div id="t-friends" class="sec">
   <div class="card"><div><h4>👥 Invite Miners</h4><p>Earn +250 $VOID for every friend who launches Void.</p></div></div>
   <button class="btn cyan" style="width:100%;padding:14px;font-size:15px" onclick="share()">🚀 Share Invite Link</button>
 </div>
 
+<!-- WITHDRAW TAB -->
 <div id="t-wallet" class="sec">
   <div class="card col">
     <div>
       <h4>💸 Withdraw $VOID</h4>
-      <p>Minimum withdrawal: <strong>1,000 $VOID</strong>.<br>Auto-fills your connected TON wallet or paste any TON/USDT address.</p>
+      <p>Minimum withdrawal: <strong>10,000 $VOID</strong>.<br>Auto-fills your connected TON wallet or paste any TON address.</p>
     </div>
     <input class="inp" id="wAddr" placeholder="Your TON Wallet Address">
-    <input class="inp" id="wAmt" type="number" placeholder="Amount (Min 1,000 $VOID)">
-    <button class="btn cyan" onclick="withdraw(UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9)">Request Payout</button>
+    <input class="inp" id="wAmt" type="number" min="10000" placeholder="Amount (Min 10,000 $VOID)">
+    <button class="btn cyan" onclick="withdraw()">Request Payout</button>
   </div>
   <div class="card"><div><h4>📜 Payout Status</h4><p id="wHist">No withdrawal requests submitted yet.</p></div></div>
 </div>
@@ -109,26 +136,28 @@ body{background:#090514;background-image:radial-gradient(circle at 50% 0%,#2b095
 </div>
 
 <script>
-const MERCHANT_TON_WALLET = "YOUR_TON_WALLET_ADDRESS_HERE";
+const MERCHANT_TON_WALLET = "UQCAVcvgYnrxCxo8MO7m-_Op96byetMsKMAUi69-ArBcNFR9";
 let tonConnectUI = null, tg = null;
-const SEC=86400, MIN_W=1000;
-let s=JSON.parse(localStorage.getItem("void_v6")||"null")||{active:false,b:0,r:100,c:null,q:{},wh:null};
-const save=()=>{localStorage.setItem("void_v6",JSON.stringify(s));draw();};
-const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);};
-const tier=b=>b>=5000?{n:"TIER 4 · SINGULARITY",m:2.5,d:"Max Holding Tier Reached!"}:b>=1500?{n:"TIER 3 · ECLIPSE",m:2,d:"Hold 5,000 $VOID for Tier 4 (2.5x)"}:b>=500?{n:"TIER 2 · NEBULA",m:1.5,d:"Hold 1,500 $VOID for Tier 3 (2.0x)"}:{n:"TIER 1 · DRIFTER",m:1,d:"Hold 500 $VOID for Tier 2 (1.5x)"};
+const SEC = 86400, MIN_W = 10000;
+let s = JSON.parse(localStorage.getItem("void_v8") || "null") || {active:false, tier:1, bonus:0, b:0, c:null, q:{}, wh:null};
+const save = () => { localStorage.setItem("void_v8", JSON.stringify(s)); draw(); };
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2800); };
+
+const getYield = () => 600 + ((s.tier - 1) * 100) + (s.bonus || 0);
+const nextTierCost = () => Number((s.tier * 0.1).toFixed(1));
 
 window.addEventListener("load", () => {
   tg = window.Telegram && window.Telegram.WebApp;
-  if(tg){tg.ready();tg.expand();const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u)document.getElementById("uname").textContent=u.username?"@"+u.username:u.first_name;}
+  if(tg){ tg.ready(); tg.expand(); const u = tg.initDataUnsafe && tg.initDataUnsafe.user; if(u) document.getElementById("uname").textContent = u.username ? "@" + u.username : u.first_name; }
   if(window.TON_CONNECT_UI){
     const mData = JSON.stringify({url: window.location.origin + "/void-app/", name: "Void Miner ($VOID)", iconUrl: "https://ton.org"});
     const mUrl = URL.createObjectURL(new Blob([mData], {type: "application/json"}));
     tonConnectUI = new TON_CONNECT_UI.TonConnectUI({manifestUrl: mUrl, buttonRootId: "ton-connect"});
-    tonConnectUI.onStatusChange(w => {if(w && w.account) document.getElementById("wAddr").value = w.account.address;});
+    tonConnectUI.onStatusChange(w => { if(w && w.account) document.getElementById("wAddr").value = w.account.address; });
   }
 });
 
-async function payActivation(tonAmount, purpose){
+async function payTon(tonAmount, purpose){
   if(!tonConnectUI) return toast("⏳ Loading wallet connector, tap again...");
   if(!tonConnectUI.connected){ await tonConnectUI.openModal(); return; }
   const tx = {
@@ -137,52 +166,107 @@ async function payActivation(tonAmount, purpose){
   };
   try {
     await tonConnectUI.sendTransaction(tx);
-    if(purpose === "activate"){ s.active = true; toast("🎉 0.1 TON Confirmed! Mining Rig Unlocked!"); }
-    else if(purpose === "vip"){ s.active = true; s.r += 300; toast("💎 VIP Quantum Rig Activated (+300 Yield)!"); }
+    if(purpose === "activate"){
+      s.active = true; s.tier = 1;
+      toast("🎉 Tier 1 Activated! 600 $VOID / 24h unlocked!");
+    } else if(purpose === "tier"){
+      s.tier = Math.min(10, s.tier + 1);
+      toast("🏆 Upgraded to Tier " + s.tier + " (" + getYield() + " $VOID/24h)!");
+    } else if(purpose === "custom"){
+      const addSpeed = Math.round(tonAmount * 500);
+      s.active = true; s.bonus = (s.bonus || 0) + addSpeed;
+      toast("⚡ Boosted +" + addSpeed + " $VOID / 24h!");
+    }
     if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     save();
   } catch (e) { toast("⚠️ Transaction cancelled or not confirmed"); }
 }
 
+function upgradeTier(){
+  if(!s.active) return payTon(0.1, "activate");
+  if(s.tier >= 10) return toast("🏆 Max Tier 10 already reached!");
+  payTon(nextTierCost(), "tier");
+}
+
+function buyCustomBoost(){
+  const val = Number(document.getElementById("customTon").value);
+  if(!val || val < 0.1 || val > 10) return toast("❌ Enter an amount between 0.1 and 10 TON");
+  payTon(Number(val.toFixed(2)), "custom");
+}
+
 function pulse(){
-  if(!s.active) return payActivation(0.1, "activate");
-  const now=Math.floor(Date.now()/1000),t=tier(s.b),y=Math.round(s.r*t.m);
-  if(!s.c){s.c=now;if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");toast("🔮 24h Pulse Started!");return save();}
-  if(now-s.c>=SEC){s.b+=y;s.c=now;if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");toast("✅ Claimed +"+y+" $VOID!");save();}
+  if(!s.active) return payTon(0.1, "activate");
+  const now = Math.floor(Date.now() / 1000), y = getYield();
+  if(!s.c){ s.c = now; if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium"); toast("🔮 24h Pulse Started!"); return save(); }
+  if(now - s.c >= SEC){ s.b += y; s.c = now; if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); toast("✅ Claimed +" + y + " $VOID!"); save(); }
   else toast("⏳ Pulse active! Come back when timer finishes.");
 }
-function up(){if(!s.active)return toast("🔒 Activate rig first!");const c=s.r*2;if(s.b<c)return toast("❌ Need "+c+" $VOID");s.b-=c;s.r+=50;toast("⚡ Core Upgraded (+50)!");save();}
-function quest(id,rew){if(!s.active)return toast("🔒 Activate rig first!");if(s.q[id])return;s.q[id]=1;s.b+=rew;toast("🎉 +"+rew+" $VOID Claimed!");save();}
-function share(){const id=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||"miner",l="https://"+"t.me/VoidMiniApp_bot?start=ref_"+id,u="https://"+"t.me/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("🔮 Mine $VOID with me!");if(tg)tg.openTelegramLink(u);else window.open(u,"_blank");}
+
+function quest(id, rew){ if(!s.active) return toast("🔒 Activate rig first!"); if(s.q[id]) return; s.q[id] = 1; s.b += rew; toast("🎉 +" + rew + " $VOID Claimed!"); save(); }
+function share(){ const id = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || "miner", l = "https://" + "t.me/VoidMiniApp_bot?start=ref_" + id, u = "https://" + "t.me/share/url?url=" + encodeURIComponent(l) + "&text=" + encodeURIComponent("🔮 Mine $VOID with me!"); if(tg) tg.openTelegramLink(u); else window.open(u, "_blank"); }
+
 function withdraw(){
-  if(!s.active)return toast("🔒 Activate rig first!");
-  const addr=document.getElementById("wAddr").value.trim(), amt=Number(document.getElementById("wAmt").value);
-  if(addr.length<10)return toast("❌ Enter a valid wallet address");
-  if(!amt||amt<MIN_W)return toast("❌ Minimum withdrawal is "+MIN_W+" $VOID");
-  if(amt>s.b)return toast("❌ Insufficient $VOID balance");
-  s.b-=amt; s.wh="Pending: "+amt.toLocaleString()+" $VOID → "+addr.slice(0,6)+"..."+addr.slice(-4);
-  if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:"withdraw",amount:amt,wallet:addr}));
+  if(!s.active) return toast("🔒 Activate rig first!");
+  const addr = document.getElementById("wAddr").value.trim(), amt = Number(document.getElementById("wAmt").value);
+  if(addr.length < 10) return toast("❌ Enter a valid TON wallet address");
+  if(!amt || amt < MIN_W) return toast("❌ Minimum withdrawal is 10,000 $VOID");
+  if(amt > s.b) return toast("❌ Insufficient $VOID balance");
+  s.b -= amt; s.wh = "Pending: " + amt.toLocaleString() + " $VOID → " + addr.slice(0,6) + "..." + addr.slice(-4);
+  if(tg && tg.sendData) tg.sendData(JSON.stringify({action:"withdraw", amount:amt, wallet:addr}));
   toast("✅ Withdrawal request submitted!"); save();
 }
-function tab(n,b){document.querySelectorAll(".sec").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".nav button").forEach(e=>e.classList.remove("on"));document.getElementById("t-"+n).classList.add("on");b.classList.add("on");}
+
+function tab(n, b){ document.querySelectorAll(".sec").forEach(e => e.classList.remove("on")); document.querySelectorAll(".nav button").forEach(e => e.classList.remove("on")); document.getElementById("t-" + n).classList.add("on"); b.classList.add("on"); }
+
 function draw(){
-  const t=tier(s.b),y=Math.round(s.r*t.m),now=Math.floor(Date.now()/1000);
-  document.getElementById("bal").textContent=s.b.toLocaleString();
-  document.getElementById("rate").textContent=y;
-  document.getElementById("tier").textContent=s.active?t.n:"LOCKED RIG";
-  document.getElementById("td").textContent=t.d;
-  document.getElementById("uc").textContent=(s.r*2)+" $VOID";
-  if(s.wh)document.getElementById("wHist").textContent=s.wh;
-  if(s.q.q1){document.getElementById("q1").textContent="Done ✓";document.getElementById("q1").disabled=true;}
-  if(s.q.q2){document.getElementById("q2").textContent="Done ✓";document.getElementById("q2").disabled=true;}
-  const orb=document.getElementById("orb"),ot=document.getElementById("ot"),os=document.getElementById("os"),tm=document.getElementById("tm"),gc=document.getElementById("gateCard");
-  if(!s.active){orb.classList.add("locked");gc.style.display="flex";ot.textContent="🔒 ACTIVATE RIG";os.textContent="Tap to Pay 0.1 TON & Unlock";tm.textContent="Connect your TON wallet & confirm 0.1 TON activation fee";return;}
-  orb.classList.remove("locked");gc.style.display="none";
-  if(!s.c){ot.textContent="START PULSE";os.textContent="+"+y+" $VOID";tm.textContent="Tap the Void Core to start your 24h cycle";}
-  else if(now-s.c>=SEC){ot.textContent="CLAIM PULSE";os.textContent="+"+y+" $VOID READY";tm.textContent="Cycle complete! Tap to harvest $VOID";}
-  else{const l=SEC-(now-s.c),h=String(Math.floor(l/3600)).padStart(2,"0"),m=String(Math.floor(l%3600/60)).padStart(2,"0"),sc=String(l%60).padStart(2,"0");ot.textContent="MINING...";os.textContent=((now-s.c)/SEC*y).toFixed(2)+" / "+y+" $VOID";tm.textContent="Next claim in "+h+":"+m+":"+sc;}
+  const y = getYield(), now = Math.floor(Date.now() / 1000);
+  document.getElementById("bal").textContent = s.b.toLocaleString();
+  document.getElementById("rate").textContent = y.toLocaleString();
+  document.getElementById("tierLabel").textContent = s.active ? ("TIER " + s.tier + " / 10") : "LOCKED RIG";
+  if(s.wh) document.getElementById("wHist").textContent = s.wh;
+  if(s.q.q1){ document.getElementById("q1").textContent = "Done ✓"; document.getElementById("q1").disabled = true; }
+  if(s.q.q2){ document.getElementById("q2").textContent = "Done ✓"; document.getElementById("q2").disabled = true; }
+
+  const orb = document.getElementById("orb"), ot = document.getElementById("ot"), os = document.getElementById("os"), tm = document.getElementById("tm");
+  const gc = document.getElementById("gateCard"), tc = document.getElementById("tierCard");
+
+  if(!s.active){
+    orb.classList.add("locked"); gc.style.display = "flex"; tc.style.display = "none";
+    ot.textContent = "🔒 ACTIVATE RIG"; os.textContent = "Pay 0.1 TON to Unlock Tier 1"; tm.textContent = "Connect your TON wallet & confirm 0.1 TON activation fee";
+    document.getElementById("bTierTitle").textContent = "🔒 Activate Tier 1 First";
+    document.getElementById("bTierDesc").textContent = "Unlock 600 $VOID / 24h mining";
+    document.getElementById("bTierBtn").textContent = "0.1 TON";
+    return;
+  }
+
+  orb.classList.remove("locked"); gc.style.display = "none"; tc.style.display = "flex";
+
+  if(s.tier < 10){
+    const cost = nextTierCost(), nextY = y + 100;
+    document.getElementById("tTitle").textContent = "⚡ Tier " + s.tier + " (" + y + " $VOID / 24h)";
+    document.getElementById("tDesc").textContent = "Upgrade to Tier " + (s.tier + 1) + " (" + nextY + " $VOID / 24h)";
+    document.getElementById("tBtn").textContent = cost + " TON";
+    document.getElementById("tBtn").disabled = false;
+    document.getElementById("bTierTitle").textContent = "🏆 Upgrade to Tier " + (s.tier + 1);
+    document.getElementById("bTierDesc").textContent = "Increases mining speed to " + nextY + " $VOID / 24h";
+    document.getElementById("bTierBtn").textContent = cost + " TON";
+    document.getElementById("bTierBtn").disabled = false;
+  } else {
+    document.getElementById("tTitle").textContent = "👑 Tier 10 MAX (" + y + " $VOID / 24h)";
+    document.getElementById("tDesc").textContent = "Maximum Tier reached!";
+    document.getElementById("tBtn").textContent = "MAX";
+    document.getElementById("tBtn").disabled = true;
+    document.getElementById("bTierTitle").textContent = "👑 Tier 10 MAX Reached";
+    document.getElementById("bTierDesc").textContent = "Mining at peak " + y + " $VOID / 24h";
+    document.getElementById("bTierBtn").textContent = "MAX";
+    document.getElementById("bTierBtn").disabled = true;
+  }
+
+  if(!s.c){ ot.textContent = "START PULSE"; os.textContent = "+" + y + " $VOID"; tm.textContent = "Tap the Void Core to start your 24h cycle"; }
+  else if(now - s.c >= SEC){ ot.textContent = "CLAIM PULSE"; os.textContent = "+" + y + " $VOID READY"; tm.textContent = "Cycle complete! Tap to harvest $VOID"; }
+  else { const l = SEC - (now - s.c), h = String(Math.floor(l/3600)).padStart(2,"0"), m = String(Math.floor(l%3600/60)).padStart(2,"0"), sc = String(l%60).padStart(2,"0"); ot.textContent = "MINING..."; os.textContent = ((now - s.c)/SEC*y).toFixed(2) + " / " + y + " $VOID"; tm.textContent = "Next claim in " + h + ":" + m + ":" + sc; }
 }
-setInterval(draw,1000);draw();
+setInterval(draw, 1000); draw();
 </script>
 </body>
 </html>
